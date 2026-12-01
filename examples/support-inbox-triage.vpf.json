@@ -1,0 +1,50 @@
+{
+  "$schema": "vpf/1",
+  "wish": "Every support message gets the right label and an answer drafted within the hour",
+  "start": {
+    "on": "every",
+    "minutes": 30
+  },
+  "limits": {
+    "minutes": 15,
+    "month": 40
+  },
+  "steps": [
+    {
+      "id": "fetch",
+      "do": "Fetch the new support messages into support/new.",
+      "by": "algorithm",
+      "run": "support-fetch --out support/new"
+    },
+    {
+      "id": "triage",
+      "do": "Label each message in support/new as billing, bug, question or other, and draft an answer for each in support/drafts.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "names",
+              "path": "support/labels.md",
+              "files": "support/new/*.eml"
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "Each draft answers what its message asks, and promises nothing the help pages do not."
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "do": "Read the drafts in support/drafts and send those that are right.",
+      "by": "person"
+    }
+  ]
+}

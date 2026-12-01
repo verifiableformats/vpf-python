@@ -1,0 +1,50 @@
+{
+  "$schema": "vpf/1",
+  "wish": "The monthly sales report, sent to the team",
+  "limits": {
+    "repeats": 2
+  },
+  "steps": [
+    {
+      "id": "numbers",
+      "do": "Export last month's sales to report/sales.csv.",
+      "by": "algorithm",
+      "run": "export-sales --month last --out report/sales.csv",
+      "on_fail": "agent"
+    },
+    {
+      "id": "report",
+      "do": "Write report/report.md from report/sales.csv: the total, the three best products and what changed since the month before.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "report/report.md"
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "Every number in the report is the same as in report/sales.csv."
+        },
+        {
+          "by": "person",
+          "ask": "Is this report ready to send?"
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "do": "Send report/report.md to the team.",
+      "by": "algorithm",
+      "run": "send-mail --to team --file report/report.md"
+    }
+  ]
+}

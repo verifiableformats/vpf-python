@@ -1,0 +1,52 @@
+{
+  "$schema": "vpf/1",
+  "wish": "A new colleague starts on Monday with everything ready",
+  "steps": [
+    {
+      "id": "accounts",
+      "do": "Create the email, chat and calendar accounts for {{asked}}.",
+      "by": "algorithm",
+      "run": "accounts-create --name \"{{asked}}\" --groups staff"
+    },
+    {
+      "id": "welcome",
+      "do": "Write onboarding/welcome.md for {{asked}}: who to meet in the first week, where things are and what to read first.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "headings",
+              "path": "onboarding/welcome.md",
+              "headings": [
+                "First week",
+                "Where things are",
+                "What to read"
+              ]
+            }
+          ]
+        },
+        {
+          "by": "person",
+          "ask": "Would you send this welcome to a new colleague?"
+        }
+      ]
+    },
+    {
+      "id": "equipment",
+      "do": "Order the laptop and the badge for {{asked}}.",
+      "by": "plan",
+      "plan": "equipment-order"
+    },
+    {
+      "id": "confirm",
+      "do": "Check with the manager of {{asked}} that the first day is planned.",
+      "by": "person"
+    }
+  ]
+}

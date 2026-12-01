@@ -1,0 +1,44 @@
+{
+  "$schema": "vpf/1",
+  "wish": "A blog post in the company's voice",
+  "steps": [
+    {
+      "id": "draft",
+      "do": "Write blog/draft.md about {{asked}}, following blog/voice.md, between 600 and 900 words.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "blog/draft.md"
+            }
+          ]
+        },
+        {
+          "by": "algorithm",
+          "run": "wordcount blog/draft.md --min 600 --max 900"
+        },
+        {
+          "by": "agent",
+          "check": "The post follows every rule of blog/voice.md and claims nothing the company cannot show."
+        },
+        {
+          "by": "person",
+          "ask": "Can this be published under the company's name?"
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "do": "Publish blog/draft.md on the blog.",
+      "by": "algorithm",
+      "run": "blog-publish blog/draft.md"
+    }
+  ]
+}

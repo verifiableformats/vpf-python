@@ -1,0 +1,671 @@
+{
+  "description": "Conformance cases for VPF 1. A conforming checker accepts every valid plan and refuses every invalid one with at least the reasons listed. A case marked schema is one the JSON Schema alone refuses.",
+  "cases": [
+    {
+      "plan": "valid-smallest.vpf.json",
+      "note": "One step done by a person.",
+      "valid": true
+    },
+    {
+      "plan": "valid-base.vpf.json",
+      "note": "A command and an agent judged by another agent.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-asked.vpf.json",
+      "note": "An explicit start when asked.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-schedule.vpf.json",
+      "note": "A schedule on weekdays.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-every.vpf.json",
+      "note": "Every 15 minutes.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-files.vpf.json",
+      "note": "When files change.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-request.vpf.json",
+      "note": "When another program asks.",
+      "valid": true
+    },
+    {
+      "plan": "valid-limits.vpf.json",
+      "note": "Every limit at its edge.",
+      "valid": true
+    },
+    {
+      "plan": "valid-limits-low.vpf.json",
+      "note": "The lowest limits.",
+      "valid": true
+    },
+    {
+      "plan": "valid-proof-list.vpf.json",
+      "note": "Three proofs in order: needs, agent, person.",
+      "valid": true
+    },
+    {
+      "plan": "valid-all-needs.vpf.json",
+      "note": "Every kind of need.",
+      "valid": true
+    },
+    {
+      "plan": "valid-on-fail.vpf.json",
+      "note": "An agent behind a command, with a proof after it.",
+      "valid": true
+    },
+    {
+      "plan": "valid-agent-fields.vpf.json",
+      "note": "An agent step with a model and every kind of tool.",
+      "valid": true
+    },
+    {
+      "plan": "valid-named-agents.vpf.json",
+      "note": "A named agent judged by another named agent.",
+      "valid": true
+    },
+    {
+      "plan": "valid-proof-names-its-step.vpf.json",
+      "note": "A proof that names the answer of the step it proves.",
+      "valid": true
+    },
+    {
+      "plan": "valid-plan-step.vpf.json",
+      "note": "Another plan as a step.",
+      "valid": true
+    },
+    {
+      "plan": "valid-references.vpf.json",
+      "note": "References to asked and to earlier steps, with spaces in the braces.",
+      "valid": true
+    },
+    {
+      "plan": "valid-person-proof-without-ask.vpf.json",
+      "note": "A person proves without a question of its own.",
+      "valid": true
+    },
+    {
+      "plan": "valid-ids.vpf.json",
+      "note": "Ids at the edges: one character, 24 characters, digits and dashes.",
+      "valid": true
+    },
+    {
+      "plan": "file-not-json.vpf.json",
+      "note": "Not JSON.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-other-schema.vpf.json",
+      "note": "Another $schema.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-no-schema.vpf.json",
+      "note": "No $schema.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-unknown-field.vpf.json",
+      "note": "A field the format does not define, on the plan.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-unknown-step-field.vpf.json",
+      "note": "A mistyped field on a step.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-unknown-by.vpf.json",
+      "note": "A step done by someone the format does not know.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-wrong-type.vpf.json",
+      "note": "A wish that is not text.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-no-steps.vpf.json",
+      "note": "No steps field.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-unknown-day.vpf.json",
+      "note": "A day that is not a day.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-start-missing-field.vpf.json",
+      "note": "A schedule without its time.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-unknown-need.vpf.json",
+      "note": "A need the format does not know.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-unknown-tool.vpf.json",
+      "note": "A kind of tool the format does not know.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-on-fail-other.vpf.json",
+      "note": "Someone behind a command who is not an agent.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-negative-minutes.vpf.json",
+      "note": "A negative number where a count is asked.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "plan-wish-blank.vpf.json",
+      "note": "A blank wish.",
+      "valid": false,
+      "reasons": [
+        "plan.wish"
+      ]
+    },
+    {
+      "plan": "plan-steps-none.vpf.json",
+      "note": "No step.",
+      "valid": false,
+      "reasons": [
+        "plan.steps"
+      ]
+    },
+    {
+      "plan": "plan-steps-too-many.vpf.json",
+      "note": "201 steps.",
+      "valid": false,
+      "reasons": [
+        "plan.steps"
+      ]
+    },
+    {
+      "plan": "start-days-none.vpf.json",
+      "note": "A schedule with no day.",
+      "valid": false,
+      "reasons": [
+        "start.days"
+      ]
+    },
+    {
+      "plan": "start-time-hour.vpf.json",
+      "note": "A time past 23:59.",
+      "valid": false,
+      "reasons": [
+        "start.time"
+      ]
+    },
+    {
+      "plan": "start-time-shape.vpf.json",
+      "note": "A time not written HH:MM.",
+      "valid": false,
+      "reasons": [
+        "start.time"
+      ]
+    },
+    {
+      "plan": "start-minutes-zero.vpf.json",
+      "note": "Every 0 minutes.",
+      "valid": false,
+      "reasons": [
+        "start.minutes"
+      ]
+    },
+    {
+      "plan": "start-paths-none.vpf.json",
+      "note": "A start on files with no path.",
+      "valid": false,
+      "reasons": [
+        "start.paths"
+      ]
+    },
+    {
+      "plan": "start-paths-blank.vpf.json",
+      "note": "A start on files with only a blank path.",
+      "valid": false,
+      "reasons": [
+        "start.paths"
+      ]
+    },
+    {
+      "plan": "limits-repeats-zero.vpf.json",
+      "note": "Repeats of 0.",
+      "valid": false,
+      "reasons": [
+        "limits.repeats"
+      ]
+    },
+    {
+      "plan": "limits-repeats-high.vpf.json",
+      "note": "Repeats of 101.",
+      "valid": false,
+      "reasons": [
+        "limits.repeats"
+      ]
+    },
+    {
+      "plan": "limits-minutes-zero.vpf.json",
+      "note": "A run of 0 minutes.",
+      "valid": false,
+      "reasons": [
+        "limits.minutes"
+      ]
+    },
+    {
+      "plan": "limits-minutes-high.vpf.json",
+      "note": "A run longer than a week.",
+      "valid": false,
+      "reasons": [
+        "limits.minutes"
+      ]
+    },
+    {
+      "plan": "limits-cost-zero.vpf.json",
+      "note": "A cost of 0.",
+      "valid": false,
+      "reasons": [
+        "limits.cost"
+      ]
+    },
+    {
+      "plan": "limits-month-negative.vpf.json",
+      "note": "A month below 0.",
+      "valid": false,
+      "reasons": [
+        "limits.month"
+      ]
+    },
+    {
+      "plan": "step-id-capital.vpf.json",
+      "note": "An id with a capital letter.",
+      "valid": false,
+      "reasons": [
+        "step.id"
+      ]
+    },
+    {
+      "plan": "step-id-long.vpf.json",
+      "note": "An id of 25 characters.",
+      "valid": false,
+      "reasons": [
+        "step.id"
+      ]
+    },
+    {
+      "plan": "step-id-underscore.vpf.json",
+      "note": "An id with an underscore.",
+      "valid": false,
+      "reasons": [
+        "step.id"
+      ]
+    },
+    {
+      "plan": "step-id-empty.vpf.json",
+      "note": "An empty id.",
+      "valid": false,
+      "reasons": [
+        "step.id"
+      ]
+    },
+    {
+      "plan": "step-id-asked.vpf.json",
+      "note": "A step called asked.",
+      "valid": false,
+      "reasons": [
+        "step.id"
+      ]
+    },
+    {
+      "plan": "step-duplicate.vpf.json",
+      "note": "Two steps called report.",
+      "valid": false,
+      "reasons": [
+        "step.duplicate"
+      ]
+    },
+    {
+      "plan": "step-do-blank.vpf.json",
+      "note": "A step that does not say what to do.",
+      "valid": false,
+      "reasons": [
+        "step.do"
+      ]
+    },
+    {
+      "plan": "step-run-missing.vpf.json",
+      "note": "An algorithm with no command.",
+      "valid": false,
+      "reasons": [
+        "step.run"
+      ]
+    },
+    {
+      "plan": "step-run-stray.vpf.json",
+      "note": "An agent's step with a command.",
+      "valid": false,
+      "reasons": [
+        "step.run"
+      ]
+    },
+    {
+      "plan": "step-plan-missing.vpf.json",
+      "note": "A plan step that names no plan.",
+      "valid": false,
+      "reasons": [
+        "step.plan"
+      ]
+    },
+    {
+      "plan": "step-plan-stray.vpf.json",
+      "note": "A person's step that names a plan.",
+      "valid": false,
+      "reasons": [
+        "step.plan"
+      ]
+    },
+    {
+      "plan": "step-agent-stray.vpf.json",
+      "note": "A command that chooses a model.",
+      "valid": false,
+      "reasons": [
+        "step.agent"
+      ]
+    },
+    {
+      "plan": "step-tools-stray.vpf.json",
+      "note": "A person's step that is given tools.",
+      "valid": false,
+      "reasons": [
+        "step.agent"
+      ]
+    },
+    {
+      "plan": "step-on-fail-stray.vpf.json",
+      "note": "An agent's step with an agent behind it.",
+      "valid": false,
+      "reasons": [
+        "step.on_fail"
+      ]
+    },
+    {
+      "plan": "proof-missing.vpf.json",
+      "note": "An agent's step with no proof.",
+      "valid": false,
+      "reasons": [
+        "proof.missing"
+      ]
+    },
+    {
+      "plan": "proof-missing-empty-list.vpf.json",
+      "note": "An agent's step with an empty list of proofs.",
+      "valid": false,
+      "reasons": [
+        "proof.missing"
+      ]
+    },
+    {
+      "plan": "proof-misplaced-person.vpf.json",
+      "note": "A person's step that carries a proof.",
+      "valid": false,
+      "reasons": [
+        "proof.misplaced"
+      ]
+    },
+    {
+      "plan": "proof-misplaced-plan.vpf.json",
+      "note": "A plan step that carries a proof.",
+      "valid": false,
+      "reasons": [
+        "proof.misplaced"
+      ]
+    },
+    {
+      "plan": "proof-count.vpf.json",
+      "note": "Nine proofs.",
+      "valid": false,
+      "reasons": [
+        "proof.count"
+      ]
+    },
+    {
+      "plan": "proof-algorithm-neither.vpf.json",
+      "note": "A proof by an algorithm with neither a command nor needs.",
+      "valid": false,
+      "reasons": [
+        "proof.algorithm"
+      ]
+    },
+    {
+      "plan": "proof-algorithm-both.vpf.json",
+      "note": "A proof by an algorithm with a command and needs.",
+      "valid": false,
+      "reasons": [
+        "proof.algorithm"
+      ]
+    },
+    {
+      "plan": "proof-algorithm-empty-needs.vpf.json",
+      "note": "A proof by an algorithm with an empty list of needs.",
+      "valid": false,
+      "reasons": [
+        "proof.algorithm"
+      ]
+    },
+    {
+      "plan": "proof-agent-no-check.vpf.json",
+      "note": "A proof by an agent that does not say what to look for.",
+      "valid": false,
+      "reasons": [
+        "proof.agent"
+      ]
+    },
+    {
+      "plan": "proof-same-agent.vpf.json",
+      "note": "The writer judges its own report.",
+      "valid": false,
+      "reasons": [
+        "proof.same_agent"
+      ]
+    },
+    {
+      "plan": "proof-fields.vpf.json",
+      "note": "A proof by a person with a command.",
+      "valid": false,
+      "reasons": [
+        "proof.fields"
+      ]
+    },
+    {
+      "plan": "proof-fields-agent-ask.vpf.json",
+      "note": "A proof by an agent with a question for the person.",
+      "valid": false,
+      "reasons": [
+        "proof.fields"
+      ]
+    },
+    {
+      "plan": "need-path-blank.vpf.json",
+      "note": "A need with a blank path.",
+      "valid": false,
+      "reasons": [
+        "need.path"
+      ]
+    },
+    {
+      "plan": "need-path-absolute.vpf.json",
+      "note": "A need with a path from the root.",
+      "valid": false,
+      "reasons": [
+        "need.path"
+      ]
+    },
+    {
+      "plan": "need-path-drive.vpf.json",
+      "note": "A need with a drive.",
+      "valid": false,
+      "reasons": [
+        "need.path"
+      ]
+    },
+    {
+      "plan": "need-path-parent.vpf.json",
+      "note": "A need that climbs out of the folder.",
+      "valid": false,
+      "reasons": [
+        "need.path"
+      ]
+    },
+    {
+      "plan": "need-at-least-zero.vpf.json",
+      "note": "A need of at least 0 files.",
+      "valid": false,
+      "reasons": [
+        "need.at_least"
+      ]
+    },
+    {
+      "plan": "need-files-blank.vpf.json",
+      "note": "A need of names that does not say which files.",
+      "valid": false,
+      "reasons": [
+        "need.files"
+      ]
+    },
+    {
+      "plan": "need-headings-none.vpf.json",
+      "note": "A need of headings with none.",
+      "valid": false,
+      "reasons": [
+        "need.headings"
+      ]
+    },
+    {
+      "plan": "need-headings-blank.vpf.json",
+      "note": "A need of headings with a blank one.",
+      "valid": false,
+      "reasons": [
+        "need.headings"
+      ]
+    },
+    {
+      "plan": "reference-unknown.vpf.json",
+      "note": "A text that names a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
+      ]
+    },
+    {
+      "plan": "reference-unknown-in-need.vpf.json",
+      "note": "A need path that names a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
+      ]
+    },
+    {
+      "plan": "reference-not-before.vpf.json",
+      "note": "A text that names a later step.",
+      "valid": false,
+      "reasons": [
+        "reference.not_before"
+      ]
+    },
+    {
+      "plan": "reference-self.vpf.json",
+      "note": "A step whose work names its own answer.",
+      "valid": false,
+      "reasons": [
+        "reference.not_before"
+      ]
+    },
+    {
+      "plan": "reference-later-in-proof.vpf.json",
+      "note": "A proof that names a later step.",
+      "valid": false,
+      "reasons": [
+        "reference.not_before"
+      ]
+    },
+    {
+      "plan": "several-problems.vpf.json",
+      "note": "Several problems in one plan are all told.",
+      "valid": false,
+      "reasons": [
+        "step.id",
+        "proof.missing",
+        "proof.misplaced",
+        "step.do",
+        "step.run",
+        "proof.agent"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "vpf/1",
+  "wish": "Every supplier invoice that arrives is read, checked against its order and ready to pay",
+  "start": {
+    "on": "files",
+    "paths": [
+      "invoices/inbox/*.pdf"
+    ]
+  },
+  "limits": {
+    "minutes": 20,
+    "cost": 0.5,
+    "month": 30
+  },
+  "steps": [
+    {
+      "id": "read",
+      "do": "Read the new invoices in invoices/inbox and write each as a line of invoices/new.csv: supplier, number, date, total and order number.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "invoices/new.csv"
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "Each line of invoices/new.csv has the same supplier, number, date and total as its PDF."
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "do": "Match each line of invoices/new.csv to its purchase order.",
+      "by": "algorithm",
+      "run": "orders-match invoices/new.csv --out invoices/matched.csv"
+    },
+    {
+      "id": "approve",
+      "do": "Approve the invoices in invoices/matched.csv for payment.",
+      "by": "person"
+    }
+  ]
+}

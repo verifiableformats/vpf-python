@@ -1,0 +1,36 @@
+{
+  "$schema": "vpf/1",
+  "wish": "Every product photo of the new catalogue has a caption",
+  "steps": [
+    {
+      "id": "captions",
+      "do": "Write catalogue/captions.md with one line for each photo in catalogue/photos: the photo's file name and what it shows.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "catalogue/photos/*.jpg",
+              "at_least": 1
+            },
+            {
+              "need": "names",
+              "path": "catalogue/captions.md",
+              "files": "catalogue/photos/*.jpg"
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "Each caption says what its photo shows and nothing it does not show."
+        }
+      ]
+    }
+  ]
+}

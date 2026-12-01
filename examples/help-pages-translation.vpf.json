@@ -1,0 +1,40 @@
+{
+  "$schema": "vpf/1",
+  "wish": "The help pages in Spanish, saying the same as the English ones",
+  "steps": [
+    {
+      "id": "translate",
+      "do": "Translate every page in help/en into help/es, keeping each file's name, its headings and its links.",
+      "by": "agent",
+      "model": "a-model-good-at-spanish",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "folder",
+              "path": "help/es"
+            }
+          ]
+        },
+        {
+          "by": "algorithm",
+          "run": "docs-compare help/en help/es --same-files --same-links"
+        },
+        {
+          "by": "agent",
+          "check": "Each page in help/es says the same as its page in help/en, in natural Spanish."
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "do": "Read the Spanish pages and say what to change.",
+      "by": "person"
+    }
+  ]
+}

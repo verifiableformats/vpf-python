@@ -1,0 +1,53 @@
+{
+  "$schema": "vpf/1",
+  "wish": "A new version of the app, released with its notes",
+  "limits": {
+    "repeats": 3,
+    "minutes": 120
+  },
+  "steps": [
+    {
+      "id": "tests",
+      "do": "Run the whole test suite.",
+      "by": "algorithm",
+      "run": "make test",
+      "on_fail": "agent"
+    },
+    {
+      "id": "notes",
+      "do": "Write CHANGELOG.md's section for {{asked}} from the commits since the last tag.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write",
+        "commands"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "repository",
+              "path": ".",
+              "branch": "main"
+            }
+          ]
+        },
+        {
+          "by": "algorithm",
+          "run": "grep -q \"## {{asked}}\" CHANGELOG.md"
+        },
+        {
+          "by": "agent",
+          "check": "Every change in the section is in a commit since the last tag, and every commit that changes behaviour is in the section."
+        }
+      ]
+    },
+    {
+      "id": "tag",
+      "do": "Tag the release and publish it.",
+      "by": "algorithm",
+      "run": "make release VERSION={{asked}}"
+    }
+  ]
+}

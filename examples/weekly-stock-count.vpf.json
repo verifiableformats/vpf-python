@@ -1,0 +1,48 @@
+{
+  "$schema": "vpf/1",
+  "wish": "Know every Monday what is missing from the shelves, and order it",
+  "start": {
+    "on": "schedule",
+    "days": [
+      "mon"
+    ],
+    "time": "07:00"
+  },
+  "steps": [
+    {
+      "id": "count",
+      "do": "Export the stock count to stock/count.csv.",
+      "by": "algorithm",
+      "run": "stock-export --out stock/count.csv"
+    },
+    {
+      "id": "compare",
+      "do": "Compare stock/count.csv with stock/minimum.csv and write stock/missing.csv: each item under its minimum, with how many to order.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "stock/missing.csv"
+            }
+          ]
+        },
+        {
+          "by": "algorithm",
+          "run": "stock-verify stock/count.csv stock/minimum.csv stock/missing.csv"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "do": "Read stock/missing.csv and place the order with the suppliers.",
+      "by": "person"
+    }
+  ]
+}

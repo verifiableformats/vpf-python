@@ -1,0 +1,45 @@
+{
+  "$schema": "vpf/1",
+  "wish": "A two-page market brief, with a source for every fact",
+  "limits": {
+    "cost": 2
+  },
+  "steps": [
+    {
+      "id": "research",
+      "do": "Research {{asked}} on the web and write research/brief.md: the market's size, its main players and what is changing.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write",
+        "internet"
+      ],
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "headings",
+              "path": "research/brief.md",
+              "headings": [
+                "Size",
+                "Players",
+                "Changes",
+                "Sources"
+              ]
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "Every fact in research/brief.md has a source under Sources, and the source says it."
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "do": "Read research/brief.md and decide what to do next.",
+      "by": "person"
+    }
+  ]
+}

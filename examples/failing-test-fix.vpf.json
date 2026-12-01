@@ -1,0 +1,24 @@
+{
+  "$schema": "vpf/1",
+  "wish": "The build is green again",
+  "start": {
+    "on": "request"
+  },
+  "limits": {
+    "repeats": 5,
+    "minutes": 45
+  },
+  "steps": [
+    {
+      "id": "build",
+      "do": "Build and test the project.",
+      "by": "algorithm",
+      "run": "make check",
+      "on_fail": "agent",
+      "proof": {
+        "by": "agent",
+        "check": "The fix changes the code that was wrong, and does not skip, remove or weaken a test."
+      }
+    }
+  ]
+}
