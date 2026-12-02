@@ -29,8 +29,8 @@ def test_check_passes_a_plan_that_may_run() -> None:
 def test_check_tells_every_problem_and_fails() -> None:
     run = vpf("check", "conformance/plans/several-problems.vpf.json")
     assert run.returncode == 1
-    assert run.stdout.startswith("conformance/plans/several-problems.vpf.json: 6 problems\n")
-    assert "  step.id: Count: An id is not 1 to 24 small letters, digits or -, or is asked.\n" in run.stdout
+    assert run.stdout.startswith("conformance/plans/several-problems.vpf.json: 5 problems\n")
+    assert "  step.id: Count: An id is not 1 to 24 small letters, digits or -, or is asked or item.\n" in run.stdout
 
 
 def test_check_answers_in_json() -> None:

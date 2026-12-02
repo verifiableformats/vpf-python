@@ -1,8 +1,8 @@
-"""A plan in VPF 1, as its JSON holds it."""
+"""A plan in VPF 1.1, as its JSON holds it."""
 
 from typing import Literal, NotRequired, TypedDict
 
-SCHEMA: Literal["vpf/1"] = "vpf/1"
+SCHEMA: Literal["vpf/1.1"] = "vpf/1.1"
 
 By = Literal["agent", "algorithm", "person", "plan"]
 Prover = Literal["algorithm", "agent", "person"]
@@ -24,7 +24,8 @@ class Limits(TypedDict, total=False):
     """How far one run may go."""
 
     repeats: int
-    minutes: int
+    #: When a run must be done: a date and time with its offset, or a duration from its start. No limit when absent.
+    deadline: str
     cost: float
     month: float
 
@@ -50,6 +51,8 @@ class Proof(TypedDict):
     agent: NotRequired[str]
     model: NotRequired[str]
     ask: NotRequired[str]
+    #: For a person: the person or the group asked, where any one answers for all.
+    person: NotRequired[str | list[str]]
 
 
 class Step(TypedDict):
@@ -59,11 +62,23 @@ class Step(TypedDict):
     do: str
     by: By
     proof: NotRequired[Proof | list[Proof]]
+    #: The earlier steps it waits for. When absent, it waits for the step written before it.
+    after: NotRequired[list[str]]
+    #: When it must be done: a date and time with its offset, or a duration from its start.
+    deadline: NotRequired[str]
+    #: The answers it may give, one of which it gives.
+    choices: NotRequired[list[str]]
+    #: The one answer of an earlier step it is done for, as `{"step": "answer"}`.
+    when: NotRequired[dict[str, str]]
+    #: The earlier step for each item of whose answer it is done.
+    for_each: NotRequired[str]
     run: NotRequired[str]
     on_fail: NotRequired[Literal["agent"]]
     agent: NotRequired[str]
     model: NotRequired[str]
     tools: NotRequired[list[Tool]]
+    #: For a person: the person or the group that does it. The person who asked when absent.
+    person: NotRequired[str | list[str]]
     plan: NotRequired[str]
 
 
@@ -71,7 +86,7 @@ class Step(TypedDict):
 Plan = TypedDict(
     "Plan",
     {
-        "$schema": Literal["vpf/1"],
+        "$schema": Literal["vpf/1.1"],
         "wish": str,
         "start": NotRequired[Start],
         "limits": NotRequired[Limits],

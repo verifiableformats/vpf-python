@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
-from .types import Plan, Proof, proofs_of
+from .types import Plan, Proof, Step, proofs_of
 
 NONE = {
     "person": "Their word stands.",
@@ -12,6 +13,7 @@ NONE = {
     "plan": "The other plan's own proofs.",
     "agent": "Nothing yet.",
 }
+UNITS = {"W": "week", "D": "day", "H": "hour", "M": "minute", "S": "second"}
 BEHIND = "If the command fails, an agent fixes what stands in the way, and the command runs again as the proof."
 
 
@@ -48,8 +50,60 @@ class StepWords:
     what: str
     #: Who does it, such as "An algorithm runs `make test`".
     who: str
+    #: The answers it may give, when it offers choices; empty otherwise.
+    choices: list[str] = field(default_factory=list)
+    #: When it starts and whether it runs, one sentence each; empty when it simply follows the step before it.
+    when: list[str] = field(default_factory=list)
     #: What proves it, one line per proof.
     proofs: list[ProofWords] = field(default_factory=list)
+
+
+def _listed(words: list[str], last_with: str = "and") -> str:
+    """Words in a list: "ana", "ana and bruno", "ana, bruno and carla"; or joined by another word."""
+    return "".join(words) if len(words) < 2 else f"{', '.join(words[:-1])} {last_with} {words[-1]}"
+
+
+def _ids(ids: str | list[str]) -> list[str]:
+    return [ids] if isinstance(ids, str) else ids
+
+
+def deadline_words(text: str) -> str:
+    """A deadline, in words: "within 7 days", or "by 2027-01-15 18:00 (-03:00)"."""
+    if text.startswith("P"):
+        parts = [
+            f"{int(number)} {UNITS[unit]}{'' if int(number) == 1 else 's'}"
+            for number, unit in re.findall(r"(\d+)([WDHMS])", text.replace("T", "", 1))
+            if int(number) > 0
+        ]
+        return f"within {_listed(parts)}"
+    date, _, time = text.partition("T")
+    zone = re.search(r"(Z|[+-]\d{2}:\d{2})$", time)
+    shown = "" if zone is None else "UTC" if zone.group(1) == "Z" else zone.group(1)
+    return f"by {date} {time[:5]} ({shown})"
+
+
+def _when_words(step: Step) -> list[str]:
+    """When a step starts and whether it runs, in words."""
+    said = []
+    after = step.get("after")
+    if after is not None:
+        said.append(f"After {_listed(after)}." if after else "At the start of the run, beside the other steps.")
+    for id_, answer in step.get("when", {}).items():
+        said.append(f"Only when {id_} answers “{answer}”.")
+    for_each = step.get("for_each", "")
+    if for_each.strip():
+        said.append(f"Once for each item of {for_each}, all at the same time.")
+    deadline = step.get("deadline", "")
+    if deadline.strip():
+        said.append(f"It must be done {deadline_words(deadline)}.")
+    return said
+
+
+def _person_words(step: Step) -> str:
+    if "person" not in step:
+        return "The person who asked"
+    ids = _ids(step["person"])
+    return _listed(ids) + (", together" if len(ids) > 1 else "")
 
 
 def _proof_words(proof: Proof) -> ProofWords:
@@ -59,10 +113,12 @@ def _proof_words(proof: Proof) -> ProofWords:
         return ProofWords("These must be there:", code=", ".join(need["path"] for need in proof.get("needs", [])))
     if proof["by"] == "agent":
         return ProofWords("Another agent must find this true:", quote=proof.get("check"))
+    # Any one of a group answers for all.
+    who = _listed(_ids(proof["person"]), "or") if "person" in proof else "The person who asked"
     ask = proof.get("ask")
     if ask is not None and ask.strip():
-        return ProofWords("The person answers yes to:", quote=ask)
-    return ProofWords("The person approves.")
+        return ProofWords(f"{who} answers yes to:", quote=ask)
+    return ProofWords(f"{who} approves.")
 
 
 def words(plan: Plan) -> list[StepWords]:
@@ -72,7 +128,7 @@ def words(plan: Plan) -> list[StepWords]:
         who = {
             "agent": "An agent",
             "algorithm": f"An algorithm runs `{step.get('run', '')}`",
-            "person": "A person",
+            "person": _person_words(step),
             "plan": f"Another plan: `{step.get('plan', '')}`",
         }[step["by"]]
         proofs = [_proof_words(proof) for proof in proofs_of(step)]
@@ -80,7 +136,17 @@ def words(plan: Plan) -> list[StepWords]:
             proofs.append(ProofWords(NONE[step["by"]]))
         if step.get("on_fail") == "agent":
             proofs.append(ProofWords(BEHIND))
-        steps.append(StepWords(number=n + 1, id=step["id"], what=step["do"], who=who, proofs=proofs))
+        steps.append(
+            StepWords(
+                number=n + 1,
+                id=step["id"],
+                what=step["do"],
+                who=who,
+                choices=list(step.get("choices", [])),
+                when=_when_words(step),
+                proofs=proofs,
+            )
+        )
     return steps
 
 
@@ -88,7 +154,13 @@ def words_text(plan: Plan) -> str:
     """The plan in words, as plain text."""
     text = f"The wish: {plan['wish']}\n"
     for step in words(plan):
-        text += f"\nStep {step.number} · {step.id}\n  What to do:     {step.what}\n  Who does it:    {step.who}\n"
+        text += f"\nStep {step.number} · {step.id}\n  What to do:     {step.what}\n"
+        if step.choices:
+            text += f"  Answers one of: {', '.join(step.choices)}\n"
+        for i, when in enumerate(step.when):
+            label = "When:" if i == 0 else ""
+            text += f"  {label:<15} {when}\n"
+        text += f"  Who does it:    {step.who}\n"
         for i, proof in enumerate(step.proofs):
             label = "What proves it:" if i == 0 else ""
             text += f"  {label:<15} {proof}\n"

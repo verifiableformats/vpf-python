@@ -1,9 +1,9 @@
 """A plan in words, the same in every SDK."""
 
-from vpf import ProofWords, check, words, words_text
+from vpf import ProofWords, check, deadline_words, words, words_text
 
 TEXT = """{
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "The report, sent",
   "steps": [
     { "id": "numbers", "do": "Export the sales.", "by": "algorithm", "run": "export", "on_fail": "agent" },
@@ -26,11 +26,11 @@ Step 2 · report
   What to do:     Write the report.
   Who does it:    An agent
   What proves it: These must be there: `report.md`
-                  The person answers yes to: “Send it?”
+                  The person who asked answers yes to: “Send it?”
 
 Step 3 · send
   What to do:     Send it.
-  Who does it:    A person
+  Who does it:    The person who asked
   What proves it: Their word stands.
 """
 
@@ -47,4 +47,59 @@ def test_each_steps_words_are_given_as_data() -> None:
     first, second, _ = words(plan)
     assert first.number == 1
     assert first.who == "An algorithm runs `export`"
-    assert second.proofs[1] == ProofWords(says="The person answers yes to:", quote="Send it?")
+    assert second.proofs[1] == ProofWords(says="The person who asked answers yes to:", quote="Send it?")
+
+
+HIRE = """{
+  "$schema": "vpf/1.1",
+  "wish": "A new hire",
+  "steps": [
+    { "id": "kind", "do": "Choose the contract.", "by": "person", "person": "finance",
+      "choices": ["employment", "agreement"], "deadline": "P1DT12H" },
+    { "id": "candidates", "do": "List them.", "by": "algorithm", "run": "list", "after": [] },
+    { "id": "interviews", "do": "Interview {{item}}.", "by": "person",
+      "person": ["ana", "bruno", "carla"], "after": ["kind", "candidates"],
+      "when": { "kind": "employment" }, "for_each": "candidates",
+      "deadline": "2027-01-15T18:00:00-03:00",
+      "proof": { "by": "person", "person": ["ana", "bruno"], "ask": "Done?" } }
+  ]
+}"""
+
+HIRE_EXPECTED = """The wish: A new hire
+
+Step 1 · kind
+  What to do:     Choose the contract.
+  Answers one of: employment, agreement
+  When:           It must be done within 1 day and 12 hours.
+  Who does it:    finance
+  What proves it: Their word stands.
+
+Step 2 · candidates
+  What to do:     List them.
+  When:           At the start of the run, beside the other steps.
+  Who does it:    An algorithm runs `list`
+  What proves it: The command ends without an error.
+
+Step 3 · interviews
+  What to do:     Interview {{item}}.
+  When:           After kind and candidates.
+                  Only when kind answers “employment”.
+                  Once for each item of candidates, all at the same time.
+                  It must be done by 2027-01-15 18:00 (-03:00).
+  Who does it:    ana, bruno and carla, together
+  What proves it: ana or bruno answers yes to: “Done?”
+"""
+
+
+def test_people_order_choices_and_items_read_in_words() -> None:
+    report = check(HIRE)
+    assert report.problems == []
+    assert report.plan is not None
+    assert words_text(report.plan) == HIRE_EXPECTED
+    assert words(report.plan)[0].choices == ["employment", "agreement"]
+
+
+def test_deadlines_read_in_words() -> None:
+    assert deadline_words("P2W") == "within 2 weeks"
+    assert deadline_words("PT1H30M") == "within 1 hour and 30 minutes"
+    assert deadline_words("2027-01-15T18:00:00Z") == "by 2027-01-15 18:00 (UTC)"
