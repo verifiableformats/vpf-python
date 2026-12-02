@@ -1,5 +1,5 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "A two-page market brief, with a source for every fact",
   "limits": {
     "cost": 2

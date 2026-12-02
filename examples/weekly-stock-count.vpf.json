@@ -1,5 +1,5 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "Know every Monday what is missing from the shelves, and order it",
   "start": {
     "on": "schedule",

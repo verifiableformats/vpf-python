@@ -1,5 +1,5 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "A blog post in the company's voice",
   "steps": [
     {

@@ -1,5 +1,5 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "The help pages in Spanish, saying the same as the English ones",
   "steps": [
     {

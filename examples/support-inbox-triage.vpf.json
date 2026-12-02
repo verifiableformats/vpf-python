@@ -1,12 +1,12 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "Every support message gets the right label and an answer drafted within the hour",
   "start": {
     "on": "every",
     "minutes": 30
   },
   "limits": {
-    "minutes": 15,
+    "deadline": "PT15M",
     "month": 40
   },
   "steps": [

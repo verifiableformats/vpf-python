@@ -1,5 +1,5 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "Every product photo of the new catalogue has a caption",
   "steps": [
     {

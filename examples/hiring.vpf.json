@@ -1,0 +1,132 @@
+{
+  "$schema": "vpf/1.1",
+  "wish": "A new colleague hired for the role named when the run starts",
+  "steps": [
+    {
+      "id": "role",
+      "do": "Write hiring/role.md for {{asked}}: what the work is, who it is for and the pay.",
+      "by": "person",
+      "person": "hiring-manager"
+    },
+    {
+      "id": "post",
+      "do": "Post the role in hiring/role.md on the company's careers page and job boards.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "internet"
+      ],
+      "proof": {
+        "by": "person",
+        "person": "hiring-manager",
+        "ask": "Is the role posted as written?"
+      }
+    },
+    {
+      "id": "applications",
+      "do": "Close the applications on the day the role says, and list the files in hiring/applications/, one per line.",
+      "by": "person",
+      "person": "hiring-manager",
+      "deadline": "P14D"
+    },
+    {
+      "id": "screen",
+      "do": "Read hiring/applications/{{item}} against hiring/role.md and write hiring/screen/{{item}} with a fit from 1 to 5 and why.",
+      "by": "agent",
+      "tools": [
+        "read",
+        "write"
+      ],
+      "for_each": "applications",
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "hiring/screen/{{item}}"
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "Every reason in hiring/screen/{{item}} is in the application itself."
+        }
+      ]
+    },
+    {
+      "id": "interviews",
+      "do": "Interview the best of hiring/screen/ and name the one to hire.",
+      "by": "person",
+      "person": [
+        "hiring-manager",
+        "team-lead"
+      ],
+      "deadline": "P21D"
+    },
+    {
+      "id": "kind",
+      "do": "Hire {{interviews}} as an employee or as a contractor?",
+      "by": "person",
+      "person": "finance",
+      "choices": [
+        "employee",
+        "contractor"
+      ]
+    },
+    {
+      "id": "employment",
+      "do": "Write the employment contract for {{interviews}} in hiring/contract.pdf.",
+      "by": "person",
+      "person": "legal",
+      "when": {
+        "kind": "employee"
+      },
+      "proof": {
+        "by": "algorithm",
+        "needs": [
+          {
+            "need": "files",
+            "path": "hiring/contract.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement",
+      "do": "Fill the contractor agreement for {{interviews}} in hiring/contract.pdf.",
+      "by": "algorithm",
+      "run": "fill-agreement --name \"{{interviews}}\" --out hiring/contract.pdf",
+      "when": {
+        "kind": "contractor"
+      }
+    },
+    {
+      "id": "sign",
+      "do": "Sign hiring/contract.pdf with {{interviews}}.",
+      "by": "person",
+      "proof": {
+        "by": "algorithm",
+        "run": "check-signatures hiring/contract.pdf"
+      }
+    },
+    {
+      "id": "accounts",
+      "do": "Open the accounts of {{interviews}}.",
+      "by": "plan",
+      "plan": "new-employee-onboarding",
+      "after": [
+        "sign"
+      ]
+    },
+    {
+      "id": "desk",
+      "do": "Get a desk and a laptop ready for {{interviews}}.",
+      "by": "person",
+      "person": "office",
+      "after": [
+        "sign"
+      ]
+    }
+  ]
+}

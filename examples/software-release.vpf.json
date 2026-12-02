@@ -1,9 +1,9 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "A new version of the app, released with its notes",
   "limits": {
     "repeats": 3,
-    "minutes": 120
+    "deadline": "PT2H"
   },
   "steps": [
     {

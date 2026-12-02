@@ -1,5 +1,5 @@
 {
-  "description": "Conformance cases for VPF 1. A conforming checker accepts every valid plan and refuses every invalid one with at least the reasons listed. A case marked schema is one the JSON Schema alone refuses.",
+  "description": "Conformance cases for VPF 1.1. A conforming checker accepts every valid plan and refuses every invalid one with at least the reasons listed. A case marked schema is one the JSON Schema alone refuses.",
   "cases": [
     {
       "plan": "valid-smallest.vpf.json",
@@ -115,6 +115,15 @@
       "schema": true
     },
     {
+      "plan": "file-first-draft-schema.vpf.json",
+      "note": "The $schema of the first draft, before 1.1.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
       "plan": "file-no-schema.vpf.json",
       "note": "No $schema.",
       "valid": false,
@@ -214,7 +223,7 @@
       "schema": true
     },
     {
-      "plan": "file-negative-minutes.vpf.json",
+      "plan": "file-negative-count.vpf.json",
       "note": "A negative number where a count is asked.",
       "valid": false,
       "reasons": [
@@ -308,22 +317,6 @@
       "valid": false,
       "reasons": [
         "limits.repeats"
-      ]
-    },
-    {
-      "plan": "limits-minutes-zero.vpf.json",
-      "note": "A run of 0 minutes.",
-      "valid": false,
-      "reasons": [
-        "limits.minutes"
-      ]
-    },
-    {
-      "plan": "limits-minutes-high.vpf.json",
-      "note": "A run longer than a week.",
-      "valid": false,
-      "reasons": [
-        "limits.minutes"
       ]
     },
     {
@@ -468,22 +461,6 @@
       "valid": false,
       "reasons": [
         "proof.missing"
-      ]
-    },
-    {
-      "plan": "proof-misplaced-person.vpf.json",
-      "note": "A person's step that carries a proof.",
-      "valid": false,
-      "reasons": [
-        "proof.misplaced"
-      ]
-    },
-    {
-      "plan": "proof-misplaced-plan.vpf.json",
-      "note": "A plan step that carries a proof.",
-      "valid": false,
-      "reasons": [
-        "proof.misplaced"
       ]
     },
     {
@@ -661,10 +638,385 @@
       "reasons": [
         "step.id",
         "proof.missing",
-        "proof.misplaced",
         "step.do",
         "step.run",
         "proof.agent"
+      ]
+    },
+    {
+      "plan": "valid-person-named.vpf.json",
+      "note": "A step done by a named person, proven by a command.",
+      "valid": true
+    },
+    {
+      "plan": "valid-person-group.vpf.json",
+      "note": "A step a group of people delivers together.",
+      "valid": true
+    },
+    {
+      "plan": "valid-proof-on-person.vpf.json",
+      "note": "A person's step may carry a proof.",
+      "valid": true
+    },
+    {
+      "plan": "valid-proof-on-plan.vpf.json",
+      "note": "A plan step may carry a proof.",
+      "valid": true
+    },
+    {
+      "plan": "valid-proof-person-named.vpf.json",
+      "note": "A proof given by a named person.",
+      "valid": true
+    },
+    {
+      "plan": "step-person-stray.vpf.json",
+      "note": "An agent's step that names a person.",
+      "valid": false,
+      "reasons": [
+        "step.person"
+      ]
+    },
+    {
+      "plan": "step-person-blank.vpf.json",
+      "note": "A person named by a blank text.",
+      "valid": false,
+      "reasons": [
+        "step.person"
+      ]
+    },
+    {
+      "plan": "step-person-empty.vpf.json",
+      "note": "An empty group of people.",
+      "valid": false,
+      "reasons": [
+        "step.person"
+      ]
+    },
+    {
+      "plan": "step-person-twice.vpf.json",
+      "note": "A group that names the same person twice.",
+      "valid": false,
+      "reasons": [
+        "step.person"
+      ]
+    },
+    {
+      "plan": "file-person-wrong-type.vpf.json",
+      "note": "A person named by a number.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "proof-person-blank.vpf.json",
+      "note": "A proof by a person named by a blank text.",
+      "valid": false,
+      "reasons": [
+        "proof.person"
+      ]
+    },
+    {
+      "plan": "proof-fields-person-on-agent.vpf.json",
+      "note": "A proof by an agent that names a person.",
+      "valid": false,
+      "reasons": [
+        "proof.fields"
+      ]
+    },
+    {
+      "plan": "valid-after.vpf.json",
+      "note": "Three steps at the same time, and one that waits for two of them.",
+      "valid": true
+    },
+    {
+      "plan": "valid-after-none.vpf.json",
+      "note": "A later step that starts when the run starts.",
+      "valid": true
+    },
+    {
+      "plan": "valid-reference-waited.vpf.json",
+      "note": "A text names a step it waits for through another.",
+      "valid": true
+    },
+    {
+      "plan": "step-after-unknown.vpf.json",
+      "note": "A step that waits for a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "step.after"
+      ]
+    },
+    {
+      "plan": "step-after-later.vpf.json",
+      "note": "A step that waits for a later one.",
+      "valid": false,
+      "reasons": [
+        "step.after"
+      ]
+    },
+    {
+      "plan": "step-after-self.vpf.json",
+      "note": "A step that waits for itself.",
+      "valid": false,
+      "reasons": [
+        "step.after"
+      ]
+    },
+    {
+      "plan": "step-after-twice.vpf.json",
+      "note": "A step that names the same step twice.",
+      "valid": false,
+      "reasons": [
+        "step.after"
+      ]
+    },
+    {
+      "plan": "file-after-wrong-type.vpf.json",
+      "note": "Waiting for a text instead of a list.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "reference-not-waited.vpf.json",
+      "note": "A text names an earlier step that runs at the same time.",
+      "valid": false,
+      "reasons": [
+        "reference.not_waited"
+      ]
+    },
+    {
+      "plan": "reference-not-waited-in-proof.vpf.json",
+      "note": "A proof names an earlier step its step does not wait for.",
+      "valid": false,
+      "reasons": [
+        "reference.not_waited"
+      ]
+    },
+    {
+      "plan": "valid-deadline.vpf.json",
+      "note": "Deadlines as durations and as a date with its offset.",
+      "valid": true
+    },
+    {
+      "plan": "valid-limits-deadline-date.vpf.json",
+      "note": "A run that must end by a date.",
+      "valid": true
+    },
+    {
+      "plan": "step-deadline-words.vpf.json",
+      "note": "A deadline in words.",
+      "valid": false,
+      "reasons": [
+        "step.deadline"
+      ]
+    },
+    {
+      "plan": "step-deadline-zero.vpf.json",
+      "note": "A deadline of no time.",
+      "valid": false,
+      "reasons": [
+        "step.deadline"
+      ]
+    },
+    {
+      "plan": "step-deadline-months.vpf.json",
+      "note": "A deadline in months, whose length varies.",
+      "valid": false,
+      "reasons": [
+        "step.deadline"
+      ]
+    },
+    {
+      "plan": "step-deadline-no-offset.vpf.json",
+      "note": "A date with no offset from UTC.",
+      "valid": false,
+      "reasons": [
+        "step.deadline"
+      ]
+    },
+    {
+      "plan": "step-deadline-no-day.vpf.json",
+      "note": "A date that does not exist.",
+      "valid": false,
+      "reasons": [
+        "step.deadline"
+      ]
+    },
+    {
+      "plan": "limits-deadline-words.vpf.json",
+      "note": "A run deadline in words.",
+      "valid": false,
+      "reasons": [
+        "limits.deadline"
+      ]
+    },
+    {
+      "plan": "file-deadline-wrong-type.vpf.json",
+      "note": "A deadline given as a number.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-limits-minutes.vpf.json",
+      "note": "Minutes are no longer a limit: a run's limit is its deadline.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "valid-choices.vpf.json",
+      "note": "A question with options, and the steps for each answer.",
+      "valid": true
+    },
+    {
+      "plan": "valid-choices-path.vpf.json",
+      "note": "Two steps on the same path.",
+      "valid": true
+    },
+    {
+      "plan": "step-choices-one.vpf.json",
+      "note": "A question with one option.",
+      "valid": false,
+      "reasons": [
+        "step.choices"
+      ]
+    },
+    {
+      "plan": "step-choices-blank.vpf.json",
+      "note": "A blank option.",
+      "valid": false,
+      "reasons": [
+        "step.choices"
+      ]
+    },
+    {
+      "plan": "step-choices-twice.vpf.json",
+      "note": "The same option twice.",
+      "valid": false,
+      "reasons": [
+        "step.choices"
+      ]
+    },
+    {
+      "plan": "step-when-no-choices.vpf.json",
+      "note": "A step that waits for an answer from a step with no options.",
+      "valid": false,
+      "reasons": [
+        "step.when"
+      ]
+    },
+    {
+      "plan": "step-when-not-a-choice.vpf.json",
+      "note": "A step for an answer that is not an option.",
+      "valid": false,
+      "reasons": [
+        "step.when"
+      ]
+    },
+    {
+      "plan": "step-when-not-waited.vpf.json",
+      "note": "A step for an answer it does not wait for.",
+      "valid": false,
+      "reasons": [
+        "step.when"
+      ]
+    },
+    {
+      "plan": "step-when-two.vpf.json",
+      "note": "A step for two answers at once.",
+      "valid": false,
+      "reasons": [
+        "step.when"
+      ]
+    },
+    {
+      "plan": "step-when-none.vpf.json",
+      "note": "A step for no answer.",
+      "valid": false,
+      "reasons": [
+        "step.when"
+      ]
+    },
+    {
+      "plan": "file-when-wrong-type.vpf.json",
+      "note": "An answer given as a number.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "valid-for-each.vpf.json",
+      "note": "A step done once for each item of an earlier answer, proven each time.",
+      "valid": true
+    },
+    {
+      "plan": "valid-for-each-plan.vpf.json",
+      "note": "Another plan run once for each item.",
+      "valid": true
+    },
+    {
+      "plan": "valid-reference-field.vpf.json",
+      "note": "A text names a field of an earlier answer.",
+      "valid": true
+    },
+    {
+      "plan": "step-for-each-unknown.vpf.json",
+      "note": "Repeating over a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "step.for_each"
+      ]
+    },
+    {
+      "plan": "step-for-each-self.vpf.json",
+      "note": "Repeating over its own answer.",
+      "valid": false,
+      "reasons": [
+        "step.for_each"
+      ]
+    },
+    {
+      "plan": "step-for-each-not-waited.vpf.json",
+      "note": "Repeating over a step it does not wait for.",
+      "valid": false,
+      "reasons": [
+        "step.for_each"
+      ]
+    },
+    {
+      "plan": "step-id-item.vpf.json",
+      "note": "A step called item.",
+      "valid": false,
+      "reasons": [
+        "step.id"
+      ]
+    },
+    {
+      "plan": "reference-item.vpf.json",
+      "note": "A text names the item in a step that does not repeat.",
+      "valid": false,
+      "reasons": [
+        "reference.item"
+      ]
+    },
+    {
+      "plan": "reference-field-unknown.vpf.json",
+      "note": "A text names a field of a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
       ]
     }
   ]

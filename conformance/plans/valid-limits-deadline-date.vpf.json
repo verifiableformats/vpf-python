@@ -1,6 +1,9 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "The monthly sales report, sent to the team",
+  "limits": {
+    "deadline": "2027-03-31T23:59:59+00:00"
+  },
   "steps": [
     {
       "id": "numbers",
@@ -15,14 +18,6 @@
       "proof": {
         "by": "agent",
         "check": "Every number in the report is the same as in report/sales.csv."
-      }
-    },
-    {
-      "id": "approve",
-      "do": "Approve.",
-      "by": "person",
-      "proof": {
-        "by": "person"
       }
     }
   ]

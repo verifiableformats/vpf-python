@@ -1,5 +1,5 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "The monthly sales report, sent to the team",
   "steps": [
     {
@@ -20,6 +20,6 @@
   ],
   "limits": {
     "repeats": 1,
-    "minutes": 1
+    "deadline": "PT1S"
   }
 }

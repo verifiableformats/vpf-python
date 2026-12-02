@@ -1,12 +1,12 @@
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "The build is green again",
   "start": {
     "on": "request"
   },
   "limits": {
     "repeats": 5,
-    "minutes": 45
+    "deadline": "PT45M"
   },
   "steps": [
     {
