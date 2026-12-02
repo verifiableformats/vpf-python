@@ -1018,6 +1018,128 @@
       "reasons": [
         "reference.unknown"
       ]
+    },
+    {
+      "plan": "valid-start-dates.vpf.json",
+      "note": "A schedule on the first day of each month.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-days-and-dates.vpf.json",
+      "note": "A schedule on Mondays and on the 15th and the last day of each month.",
+      "valid": true
+    },
+    {
+      "plan": "start-days-and-dates-none.vpf.json",
+      "note": "A schedule with neither days of the week nor of the month.",
+      "valid": false,
+      "reasons": [
+        "start.days"
+      ]
+    },
+    {
+      "plan": "start-dates-none.vpf.json",
+      "note": "A schedule with an empty list of days of the month.",
+      "valid": false,
+      "reasons": [
+        "start.days"
+      ]
+    },
+    {
+      "plan": "start-dates-zero.vpf.json",
+      "note": "A day of the month 0.",
+      "valid": false,
+      "reasons": [
+        "start.dates"
+      ]
+    },
+    {
+      "plan": "start-dates-high.vpf.json",
+      "note": "A day of the month 32.",
+      "valid": false,
+      "reasons": [
+        "start.dates"
+      ]
+    },
+    {
+      "plan": "start-dates-twice.vpf.json",
+      "note": "The same day of the month twice.",
+      "valid": false,
+      "reasons": [
+        "start.dates"
+      ]
+    },
+    {
+      "plan": "file-start-dates-wrong-type.vpf.json",
+      "note": "A day of the month written as text.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "valid-person-item.vpf.json",
+      "note": "Each person of a list answers their own step.",
+      "valid": true
+    },
+    {
+      "plan": "valid-who-references.vpf.json",
+      "note": "The agent, the judge and the reviewer of each item come from the item.",
+      "valid": true
+    },
+    {
+      "plan": "valid-person-from-answer.vpf.json",
+      "note": "A step goes to the person an earlier step named.",
+      "valid": true
+    },
+    {
+      "plan": "reference-item-in-person.vpf.json",
+      "note": "A step that does not repeat gives itself to the item.",
+      "valid": false,
+      "reasons": [
+        "reference.item"
+      ]
+    },
+    {
+      "plan": "reference-unknown-in-person.vpf.json",
+      "note": "A step goes to the answer of a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
+      ]
+    },
+    {
+      "plan": "reference-not-waited-in-person.vpf.json",
+      "note": "A step goes to the answer of a step it does not wait for.",
+      "valid": false,
+      "reasons": [
+        "reference.not_waited"
+      ]
+    },
+    {
+      "plan": "reference-not-before-in-agent.vpf.json",
+      "note": "An agent named by a later step.",
+      "valid": false,
+      "reasons": [
+        "reference.not_before"
+      ]
+    },
+    {
+      "plan": "reference-unknown-in-proof-person.vpf.json",
+      "note": "A proof given by the answer of a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
+      ]
+    },
+    {
+      "plan": "proof-same-agent-reference.vpf.json",
+      "note": "The same reference names the agent that works and the one that judges.",
+      "valid": false,
+      "reasons": [
+        "proof.same_agent"
+      ]
     }
   ]
 }

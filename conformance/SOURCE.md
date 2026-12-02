@@ -1,2 +1,2 @@
-These files are copied from https://github.com/verifiableplanformat/vpf at commit 3f79b635496f28d86883e79c272cc33491507361.
+These files are copied from https://github.com/verifiableplanformat/vpf at commit 47023697c8cbaaced4c5bb5d2511380cda78dabb.
 Run scripts/sync-conformance.sh to copy them again.
