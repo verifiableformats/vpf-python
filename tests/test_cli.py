@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,3 +54,10 @@ def test_a_file_that_cannot_be_read_ends_with_two() -> None:
     run = vpf("check", "none.vpf.json")
     assert run.returncode == 2
     assert "vpf: cannot read none.vpf.json" in run.stderr
+
+
+def test_version_says_the_version_of_the_package() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    run = vpf("--version")
+    assert run.returncode == 0
+    assert run.stdout == f"vpf {project['project']['version']}\n"
