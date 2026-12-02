@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any, cast
 
 from .reasons import REASONS
-from .types import Plan, Proof, Step, proofs_of
+from .types import Plan, Proof, Start, Step, proofs_of
 
 
 @dataclass(frozen=True)
@@ -63,11 +63,13 @@ TOOLS = ("read", "write", "commands", "internet", "screen")
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 START: dict[str, tuple[str, ...]] = {
     "asked": (),
-    "schedule": ("days", "time"),
+    "schedule": ("days", "dates", "time"),
     "every": ("minutes",),
     "files": ("paths",),
     "request": (),
 }
+# The fields of a start that it may leave out.
+START_OPTIONAL = ("days", "dates")
 NEED: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "files": (("path",), ("at_least",)),
     "folder": (("path",), ()),
@@ -197,12 +199,13 @@ class _Shape:
         self.only(start, ("on", *fields), "start.")
         tests: dict[str, Test] = {
             "days": lambda v: isinstance(v, list) and all(_one_of(DAYS)(d) for d in v),
+            "dates": lambda v: isinstance(v, list) and all(type(d) is int for d in v),
             "time": _is_text,
             "minutes": _is_count,
             "paths": _is_texts,
         }
         for key in fields:
-            self.need(start, key, tests[key], "start.")
+            (self.may if key in START_OPTIONAL else self.need)(start, key, tests[key], "start.")
 
     def limits(self, limits: Any) -> None:
         if not isinstance(limits, dict):
@@ -305,13 +308,21 @@ def _inside(path: str) -> bool:
     return ".." not in re.split(r"[\\/]", path)
 
 
+def _ids_of(ids: str | list[str] | None) -> list[str]:
+    """The ids of who does a step or a proof, as a list."""
+    if ids is None:
+        return []
+    return [ids] if isinstance(ids, str) else ids
+
+
 def _texts(step: Step) -> tuple[list[str], list[str]]:
     """The texts of a step that may hold references: its work's, then its proofs'."""
     proofs: list[str | None] = []
     for proof in proofs_of(step):
-        proofs.extend([proof.get("run"), proof.get("check"), proof.get("ask")])
+        proofs.extend([proof.get("run"), proof.get("check"), proof.get("ask"), proof.get("agent")])
+        proofs.extend(_ids_of(proof.get("person")))
         proofs.extend(need["path"] for need in proof.get("needs", []))
-    work: list[str | None] = [step["do"], step.get("run")]
+    work: list[str | None] = [step["do"], step.get("run"), step.get("agent"), *_ids_of(step.get("person"))]
     return [text for text in work if isinstance(text, str)], [text for text in proofs if isinstance(text, str)]
 
 
@@ -402,10 +413,14 @@ def _plan_problems(plan: Plan, add: Callable[[str | None, str, str | None], None
         add(None, "plan.wish", None)
     if not 1 <= len(plan["steps"]) <= 200:
         add(None, "plan.steps", None)
-    start = plan.get("start", {"on": "asked"})
+    asked: Start = {"on": "asked"}
+    start = plan.get("start", asked)
     if start["on"] == "schedule":
-        if not start.get("days"):
+        dates = start.get("dates", [])
+        if not start.get("days") and not dates:
             add(None, "start.days", None)
+        if any(not 1 <= date <= 31 for date in dates) or len(set(dates)) != len(dates):
+            add(None, "start.dates", None)
         if not TIME.fullmatch(start.get("time", "")):
             add(None, "start.time", None)
     if start["on"] == "every" and start.get("minutes") == 0:

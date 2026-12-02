@@ -11,10 +11,11 @@ Day = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
 class Start(TypedDict):
-    """When a run starts: `asked`, `schedule` (days, time), `every` (minutes), `files` (paths) or `request`."""
+    """When a run starts: `asked`, `schedule` (days, dates, time), `every` (minutes), `files` (paths) or `request`."""
 
     on: Literal["asked", "schedule", "every", "files", "request"]
     days: NotRequired[list[Day]]
+    dates: NotRequired[list[int]]
     time: NotRequired[str]
     minutes: NotRequired[int]
     paths: NotRequired[list[str]]
