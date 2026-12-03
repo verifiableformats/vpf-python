@@ -12,6 +12,7 @@ import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, cast
 
 from .reasons import REASONS
@@ -78,7 +79,7 @@ NEED: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "repository": (("path",), ("branch",)),
 }
 STEP_FIELDS = (
-    "id", "do", "by", "proof", "after", "deadline", "choices", "when", "for_each",
+    "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each",
     "run", "on_fail", "agent", "model", "tools", "person", "plan",
 )  # fmt: skip
 PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "ask", "person", "back_to")
@@ -142,6 +143,14 @@ def is_deadline(text: str) -> bool:
     return (
         1 <= day <= days and hour <= 23 and minute <= 59 and second <= 59 and offset_hour <= 23 and offset_minute <= 59
     )
+
+
+def _instant(text: str) -> int | None:
+    """The moment a date and time names, in seconds since 1970 in UTC, or None for another text."""
+    if text.startswith("P") or not is_deadline(text):
+        return None
+    moment = datetime.fromisoformat(re.sub(r"Z$", "+00:00", text))
+    return math.floor(moment.timestamp())
 
 
 def waited_for(steps: list[Step]) -> list[set[int]]:
@@ -225,7 +234,7 @@ class _Shape:
         self.need(step, "id", _is_text, where)
         self.need(step, "do", _is_text, where)
         self.need(step, "by", _one_of(BY), where)
-        for key in ("run", "agent", "model", "plan", "deadline", "for_each"):
+        for key in ("run", "agent", "model", "plan", "deadline", "not_before", "for_each"):
             self.may(step, key, _is_text, where)
         for key in ("after", "choices"):
             self.may(step, key, _is_texts, where)
@@ -365,6 +374,11 @@ def _order_problems(plan: Plan, n: int, waited: set[int], add: Callable[[str, st
         add("step.after", None)
     if "deadline" in step and not is_deadline(step["deadline"]):
         add("step.deadline", None)
+    if "not_before" in step:
+        soonest, deadline = _instant(step["not_before"]), _instant(step.get("deadline", ""))
+        late = soonest is not None and deadline is not None and soonest >= deadline
+        if not is_deadline(step["not_before"]) or late:
+            add("step.not_before", None)
     choices = step.get("choices")
     twice = choices is not None and len(set(choices)) != len(choices)
     if choices is not None and (len(choices) < 2 or any(_blank(c) for c in choices) or twice):

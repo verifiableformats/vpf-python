@@ -69,20 +69,35 @@ def _ids(ids: str | list[str]) -> list[str]:
 
 def deadline_words(text: str) -> str:
     """A deadline, in words: "within 7 days", or "by 2027-01-15 18:00 (-03:00)"."""
+    return f"{'within' if text.startswith('P') else 'by'} {_time_words(text)}"
+
+
+def _not_before_words(text: str, waits: list[str]) -> str:
+    """The soonest a step may start, in words: "Not before 7 days after slab.", or a date.
+
+    `waits` are the steps it waits for first, as written.
+    """
+    if not text.startswith("P"):
+        return f"Not before {_time_words(text)}."
+    return f"Not before {_time_words(text)} after {_listed(waits) if waits else 'the run starts'}."
+
+
+def _time_words(text: str) -> str:
+    """A duration in words, "7 days", or a date and time, "2027-01-15 18:00 (-03:00)"."""
     if text.startswith("P"):
         parts = [
             f"{int(number)} {UNITS[unit]}{'' if int(number) == 1 else 's'}"
             for number, unit in re.findall(r"(\d+)([WDHMS])", text.replace("T", "", 1))
             if int(number) > 0
         ]
-        return f"within {_listed(parts)}"
+        return _listed(parts)
     date, _, time = text.partition("T")
     zone = re.search(r"(Z|[+-]\d{2}:\d{2})$", time)
     shown = "" if zone is None else "UTC" if zone.group(1) == "Z" else zone.group(1)
-    return f"by {date} {time[:5]} ({shown})"
+    return f"{date} {time[:5]} ({shown})"
 
 
-def _when_words(step: Step) -> list[str]:
+def _when_words(step: Step, waits: list[str]) -> list[str]:
     """When a step starts and whether it runs, in words."""
     said = []
     after = step.get("after")
@@ -93,6 +108,9 @@ def _when_words(step: Step) -> list[str]:
     for_each = step.get("for_each", "")
     if for_each.strip():
         said.append(f"Once for each item of {for_each}, all at the same time.")
+    not_before = step.get("not_before", "")
+    if not_before.strip():
+        said.append(_not_before_words(not_before, waits))
     deadline = step.get("deadline", "")
     if deadline.strip():
         said.append(f"It must be done {deadline_words(deadline)}.")
@@ -148,7 +166,7 @@ def words(plan: Plan) -> list[StepWords]:
                 what=step["do"],
                 who=who,
                 choices=list(step.get("choices", [])),
-                when=_when_words(step),
+                when=_when_words(step, step.get("after", [plan["steps"][n - 1]["id"]] if n > 0 else [])),
                 proofs=proofs,
             )
         )

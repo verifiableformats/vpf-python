@@ -26,6 +26,10 @@ REASONS: Final[dict[str, str]] = {
     "step.person": "A step that is not a person's names a person, or names a blank id, no id or an id twice.",
     "step.after": "A step waits for a step that is not written before it, or names one twice.",
     "step.deadline": "A deadline is neither a date and time with its offset nor a duration above zero.",
+    "step.not_before": (
+        "When a step may start is neither a date and time with its offset nor a duration above zero, "
+        "or is a date not before its deadline."
+    ),
     "step.choices": "A step has fewer than 2 choices, a blank one, or one twice.",
     "step.when": "A step is not for one answer of a step it waits for and that has that choice.",
     "step.for_each": "A step is done for each item of a step it does not wait for.",

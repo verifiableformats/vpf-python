@@ -69,6 +69,8 @@ class Step(TypedDict):
     after: NotRequired[list[str]]
     #: When it must be done: a date and time with its offset, or a duration from its start.
     deadline: NotRequired[str]
+    #: The soonest it may start: a date and time with its offset, or a wait after the steps it waits for.
+    not_before: NotRequired[str]
     #: The answers it may give, one of which it gives.
     choices: NotRequired[list[str]]
     #: The one answer of an earlier step it is done for, as `{"step": "answer"}`.
