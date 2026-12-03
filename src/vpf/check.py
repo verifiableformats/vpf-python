@@ -81,7 +81,7 @@ STEP_FIELDS = (
     "id", "do", "by", "proof", "after", "deadline", "choices", "when", "for_each",
     "run", "on_fail", "agent", "model", "tools", "person", "plan",
 )  # fmt: skip
-PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "ask", "person")
+PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "ask", "person", "back_to")
 PROOF_KIND_FIELDS = {"algorithm": ("run", "needs"), "agent": ("check", "agent", "model"), "person": ("ask", "person")}
 REFERENCE = re.compile(r"\{\{\s*([^{}\s]+)\s*\}\}")
 TIME = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]")
@@ -254,6 +254,7 @@ class _Shape:
         for key in ("run", "check", "agent", "model", "ask"):
             self.may(proof, key, _is_text, at)
         self.may(proof, "person", _is_ids, at)
+        self.may(proof, "back_to", _is_texts, at)
         if "needs" not in proof:
             return
         needs = proof["needs"]
@@ -328,7 +329,7 @@ def _texts(step: Step) -> tuple[list[str], list[str]]:
 
 def _proof_problems(step: Step, proof: Proof, add: Callable[[str, str | None], None]) -> None:
     fields = PROOF_KIND_FIELDS[proof["by"]]
-    if any(key != "by" and key in proof and key not in fields for key in PROOF_FIELDS):
+    if any(key not in ("by", "back_to") and key in proof and key not in fields for key in PROOF_FIELDS):
         add("proof.fields", None)
     if proof["by"] == "person" and "person" in proof and not _good_ids(proof["person"]):
         add("proof.person", None)
@@ -379,6 +380,13 @@ def _order_problems(plan: Plan, n: int, waited: set[int], add: Callable[[str, st
     for_each = step.get("for_each")
     if for_each is not None and (for_each not in ids or ids.index(for_each) not in waited):
         add("step.for_each", None)
+    for proof in proofs_of(step):
+        back = proof.get("back_to")
+        if back is None:
+            continue
+        waits = all(name in ids and ids.index(name) in waited for name in back)
+        if not back or len(set(back)) != len(back) or not waits or for_each is not None:
+            add("proof.back_to", None)
 
 
 def _step_problems(step: Step, seen: set[str], add: Callable[[str, str | None], None]) -> None:

@@ -131,7 +131,12 @@ def words(plan: Plan) -> list[StepWords]:
             "person": _person_words(step),
             "plan": f"Another plan: `{step.get('plan', '')}`",
         }[step["by"]]
-        proofs = [_proof_words(proof) for proof in proofs_of(step)]
+        proofs: list[ProofWords] = []
+        for proof in proofs_of(step):
+            proofs.append(_proof_words(proof))
+            back = proof.get("back_to")
+            if back:
+                proofs.append(ProofWords(f"If it refuses, the work may go back to {_listed(back, 'or')}."))
         if not proofs:
             proofs.append(ProofWords(NONE[step["by"]]))
         if step.get("on_fail") == "agent":

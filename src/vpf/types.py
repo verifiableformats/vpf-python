@@ -54,6 +54,8 @@ class Proof(TypedDict):
     ask: NotRequired[str]
     #: For a person: the person or the group asked, where any one answers for all.
     person: NotRequired[str | list[str]]
+    #: Earlier steps a refusal may send the work back to.
+    back_to: NotRequired[list[str]]
 
 
 class Step(TypedDict):
