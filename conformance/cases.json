@@ -1288,6 +1288,99 @@
         "file.invalid"
       ],
       "schema": true
+    },
+    {
+      "plan": "valid-plan-asked.vpf.json",
+      "note": "A plan's step says what it asks the plan it names.",
+      "valid": true
+    },
+    {
+      "plan": "step-plan-asked-stray.vpf.json",
+      "note": "A step done by an agent says what it asks a plan.",
+      "valid": false,
+      "reasons": [
+        "step.plan"
+      ]
+    },
+    {
+      "plan": "step-plan-asked-blank.vpf.json",
+      "note": "A plan's step asks the plan a blank text.",
+      "valid": false,
+      "reasons": [
+        "step.plan"
+      ]
+    },
+    {
+      "plan": "reference-asked-unknown.vpf.json",
+      "note": "What a plan's step asks names a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
+      ]
+    },
+    {
+      "plan": "reference-asked-later.vpf.json",
+      "note": "What a plan's step asks names a later step.",
+      "valid": false,
+      "reasons": [
+        "reference.not_before"
+      ]
+    },
+    {
+      "plan": "file-plan-asked-wrong-type.vpf.json",
+      "note": "What a plan's step asks is a list, not a text.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "valid-proof-tools.vpf.json",
+      "note": "The agent that proves may read the folder and the web.",
+      "valid": true
+    },
+    {
+      "plan": "proof-tools-write.vpf.json",
+      "note": "The agent that proves may write.",
+      "valid": false,
+      "reasons": [
+        "proof.tools"
+      ]
+    },
+    {
+      "plan": "proof-tools-commands.vpf.json",
+      "note": "The agent that proves may run commands.",
+      "valid": false,
+      "reasons": [
+        "proof.tools"
+      ]
+    },
+    {
+      "plan": "proof-fields-tools.vpf.json",
+      "note": "A person's proof gives tools.",
+      "valid": false,
+      "reasons": [
+        "proof.fields"
+      ]
+    },
+    {
+      "plan": "file-proof-tools-wrong-type.vpf.json",
+      "note": "A proof's tools are a text, not a list.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-proof-tools-unknown.vpf.json",
+      "note": "A proof's tools name a kind that is not there.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
     }
   ]
 }

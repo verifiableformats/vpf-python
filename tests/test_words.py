@@ -150,3 +150,25 @@ def test_a_step_that_waits_says_from_when() -> None:
         "  When:           Not before 2027-04-01 07:00 (-03:00).\n",
     ):
         assert line in shown, shown
+
+
+def test_a_plans_step_says_what_it_asks_and_a_judge_says_it_reads_the_web() -> None:
+    report = check("""{
+      "$schema": "vpf/1.1",
+      "wish": "A new colleague with accounts",
+      "steps": [
+        { "id": "pick", "do": "Name the one to hire.", "by": "person" },
+        { "id": "accounts", "do": "Open the accounts of {{pick}}.", "by": "plan", "plan": "onboarding",
+          "asked": "{{pick}}" },
+        { "id": "brief", "do": "Write brief.md.", "by": "agent",
+          "proof": { "by": "agent", "check": "Its sources say it.", "tools": ["read", "internet"] } }
+      ]
+    }""")
+    assert report.problems == []
+    assert report.plan is not None
+    shown = words_text(report.plan)
+    for line in (
+        "  Who does it:    Another plan: `onboarding`, asked “{{pick}}”\n",
+        "  What proves it: Another agent, which may read the web, must find this true: “Its sources say it.”\n",
+    ):
+        assert line in shown, shown

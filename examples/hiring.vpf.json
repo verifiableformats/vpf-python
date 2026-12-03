@@ -10,21 +10,37 @@
     },
     {
       "id": "post",
-      "do": "Post the role in hiring/role.md on the company's careers page and job boards.",
+      "do": "Write the job post for the careers page and for two job boards in hiring/posts/, from hiring/role.md.",
       "by": "agent",
       "tools": [
         "read",
-        "internet"
+        "write"
       ],
-      "proof": {
-        "by": "person",
-        "person": "hiring-manager",
-        "ask": "Is the role posted as written?"
-      }
+      "proof": [
+        {
+          "by": "algorithm",
+          "needs": [
+            {
+              "need": "files",
+              "path": "hiring/posts/*.md",
+              "at_least": 3
+            }
+          ]
+        },
+        {
+          "by": "agent",
+          "check": "Each post in hiring/posts/ says the work, who it is for, the pay and the closing day as hiring/role.md does, and promises nothing more."
+        },
+        {
+          "by": "person",
+          "person": "hiring-manager",
+          "ask": "Can these posts go out under the company's name?"
+        }
+      ]
     },
     {
       "id": "applications",
-      "do": "Close the applications on the day the role says, and list the files in hiring/applications/, one per line.",
+      "do": "Publish hiring/posts/, close the applications on the day the role says, and list the files in hiring/applications/, one per line.",
       "by": "person",
       "person": "hiring-manager",
       "deadline": "P14D"
@@ -50,7 +66,7 @@
         },
         {
           "by": "agent",
-          "check": "Every reason in hiring/screen/{{item}} is in the application itself."
+          "check": "Every fact about the applicant in hiring/screen/{{item}} is in the application itself."
         }
       ]
     },
@@ -115,6 +131,7 @@
       "do": "Open the accounts of {{interviews}}.",
       "by": "plan",
       "plan": "new-employee-onboarding",
+      "asked": "{{interviews}}",
       "after": [
         "sign"
       ]

@@ -32,7 +32,11 @@
         },
         {
           "by": "agent",
-          "check": "Every fact in research/brief.md has a source under Sources, and the source says it."
+          "check": "Every fact in research/brief.md has a source under Sources, and the source says it.",
+          "tools": [
+            "read",
+            "internet"
+          ]
         }
       ]
     },

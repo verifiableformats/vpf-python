@@ -41,7 +41,8 @@
       "id": "equipment",
       "do": "Order the laptop and the badge for {{asked}}.",
       "by": "plan",
-      "plan": "equipment-order"
+      "plan": "equipment-order",
+      "asked": "{{asked}}"
     },
     {
       "id": "confirm",
