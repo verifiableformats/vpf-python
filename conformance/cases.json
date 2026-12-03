@@ -848,6 +848,56 @@
       ]
     },
     {
+      "plan": "valid-not-before.vpf.json",
+      "note": "Steps that may start only after a wait or from a date.",
+      "valid": true
+    },
+    {
+      "plan": "valid-not-before-first.vpf.json",
+      "note": "A wait counted from the start of the run.",
+      "valid": true
+    },
+    {
+      "plan": "step-not-before-words.vpf.json",
+      "note": "A start in words.",
+      "valid": false,
+      "reasons": [
+        "step.not_before"
+      ]
+    },
+    {
+      "plan": "step-not-before-zero.vpf.json",
+      "note": "A wait of no time.",
+      "valid": false,
+      "reasons": [
+        "step.not_before"
+      ]
+    },
+    {
+      "plan": "step-not-before-months.vpf.json",
+      "note": "A wait in months, whose length varies.",
+      "valid": false,
+      "reasons": [
+        "step.not_before"
+      ]
+    },
+    {
+      "plan": "step-not-before-no-offset.vpf.json",
+      "note": "A date with no offset from UTC.",
+      "valid": false,
+      "reasons": [
+        "step.not_before"
+      ]
+    },
+    {
+      "plan": "step-not-before-after-deadline.vpf.json",
+      "note": "A step that may start only after the date it must be done by.",
+      "valid": false,
+      "reasons": [
+        "step.not_before"
+      ]
+    },
+    {
       "plan": "limits-deadline-words.vpf.json",
       "note": "A run deadline in words.",
       "valid": false,
@@ -858,6 +908,15 @@
     {
       "plan": "file-deadline-wrong-type.vpf.json",
       "note": "A deadline given as a number.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-not-before-wrong-type.vpf.json",
+      "note": "A start that is not a text.",
       "valid": false,
       "reasons": [
         "file.invalid"

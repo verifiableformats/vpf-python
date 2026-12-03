@@ -127,3 +127,26 @@ def test_a_proof_that_sends_work_back_says_where() -> None:
         "  What proves it: editor answers yes to: “Right?”\n"
         "                  If it refuses, the work may go back to a or b.\n"
     )
+
+
+def test_a_step_that_waits_says_from_when() -> None:
+    report = check("""{
+      "$schema": "vpf/1.1",
+      "wish": "A wall",
+      "steps": [
+        { "id": "slab", "do": "Pour the slab.", "by": "person" },
+        { "id": "walls", "do": "Raise the walls.", "by": "person", "not_before": "P7D", "deadline": "P15D" },
+        { "id": "roof", "do": "Put on the roof.", "by": "person", "after": [], "not_before": "PT2H" },
+        { "id": "paint", "do": "Paint.", "by": "person", "not_before": "2027-04-01T07:00-03:00" }
+      ]
+    }""")
+    assert report.problems == []
+    assert report.plan is not None
+    shown = words_text(report.plan)
+    for line in (
+        "  When:           Not before 7 days after slab.\n                  It must be done within 15 days.\n",
+        "  When:           At the start of the run, beside the other steps.\n"
+        "                  Not before 2 hours after the run starts.\n",
+        "  When:           Not before 2027-04-01 07:00 (-03:00).\n",
+    ):
+        assert line in shown, shown
