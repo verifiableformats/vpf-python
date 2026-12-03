@@ -7,7 +7,7 @@
   "steps": [
     {
       "id": "research",
-      "do": "Research {{asked}} on the web and write research/brief.md: the market's size, its main players and what is changing.",
+      "do": "Research {{asked}} on the web and write research/brief.md: the market's size, its main players and what is changing. Under Sources, give for each fact a page anyone can open and the sentence of that page it comes from.",
       "by": "agent",
       "tools": [
         "read",

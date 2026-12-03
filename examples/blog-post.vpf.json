@@ -4,7 +4,7 @@
   "steps": [
     {
       "id": "draft",
-      "do": "Write blog/draft.md about {{asked}}, following blog/voice.md, between 600 and 900 words.",
+      "do": "Write blog/draft.md about {{asked}}, in 600 to 900 words, following blog/voice.md and taking every fact about the company and its customers from blog/facts.md.",
       "by": "agent",
       "tools": [
         "read",
@@ -26,7 +26,7 @@
         },
         {
           "by": "agent",
-          "check": "The post follows every rule of blog/voice.md and claims nothing the company cannot show."
+          "check": "The post follows every rule of blog/voice.md, and every fact in it about the company or its customers is in blog/facts.md."
         },
         {
           "by": "person",
