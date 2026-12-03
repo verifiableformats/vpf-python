@@ -14,7 +14,7 @@
     },
     {
       "id": "report",
-      "do": "Write report/report.md from report/sales.csv: the total, the three best products and what changed since the month before.",
+      "do": "Write report/report.md from report/sales.csv: the total, the three best products and what changed since the month before, as report/previous.md tells it.",
       "by": "agent",
       "tools": [
         "read",
@@ -32,7 +32,7 @@
         },
         {
           "by": "agent",
-          "check": "Every number in the report is the same as in report/sales.csv."
+          "check": "Every number about last month is the same as in report/sales.csv, and every number about the month before is the same as in report/previous.md."
         },
         {
           "by": "person",
@@ -45,6 +45,12 @@
       "do": "Send report/report.md to the team.",
       "by": "algorithm",
       "run": "send-mail --to team --file report/report.md"
+    },
+    {
+      "id": "keep",
+      "do": "Keep the report, so next month's report can tell what changed.",
+      "by": "algorithm",
+      "run": "cp report/report.md report/previous.md"
     }
   ]
 }

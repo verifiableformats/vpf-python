@@ -18,7 +18,7 @@
     },
     {
       "id": "triage",
-      "do": "Label each message in support/new as billing, bug, question or other, and draft an answer for each in support/drafts.",
+      "do": "Label each message in support/new as billing, bug, question or other in support/labels.md, a line for each file, and draft an answer for each in support/drafts from the help pages in help/.",
       "by": "agent",
       "tools": [
         "read",
@@ -37,7 +37,7 @@
         },
         {
           "by": "agent",
-          "check": "Each draft answers what its message asks, and promises nothing the help pages do not."
+          "check": "Each draft answers what its message asks, and promises nothing the pages in help/ do not."
         }
       ]
     },

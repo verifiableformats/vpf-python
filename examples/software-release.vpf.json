@@ -8,19 +8,34 @@
   "steps": [
     {
       "id": "tests",
-      "do": "Run the whole test suite.",
+      "do": "Run the whole test suite. A fix is committed, with a message that says why.",
       "by": "algorithm",
       "run": "make test",
-      "on_fail": "agent"
+      "on_fail": "agent",
+      "proof": [
+        {
+          "by": "algorithm",
+          "run": "git diff --quiet HEAD"
+        },
+        {
+          "by": "agent",
+          "check": "Any change to the code fixes what was wrong, and no test is skipped, removed or weakened."
+        }
+      ]
+    },
+    {
+      "id": "commits",
+      "do": "List the commits since the last tag in notes/commits.txt.",
+      "by": "algorithm",
+      "run": "mkdir -p notes && git log --format='%h %s%n%b' \"$(git describe --tags --abbrev=0)..HEAD\" > notes/commits.txt"
     },
     {
       "id": "notes",
-      "do": "Write CHANGELOG.md's section for {{asked}} from the commits since the last tag.",
+      "do": "Write CHANGELOG.md's section for {{asked}} from notes/commits.txt.",
       "by": "agent",
       "tools": [
         "read",
-        "write",
-        "commands"
+        "write"
       ],
       "proof": [
         {
@@ -39,15 +54,15 @@
         },
         {
           "by": "agent",
-          "check": "Every change in the section is in a commit since the last tag, and every commit that changes behaviour is in the section."
+          "check": "Every change in the section is in a commit of notes/commits.txt, and every commit there that changes behaviour is in the section."
         }
       ]
     },
     {
       "id": "tag",
-      "do": "Tag the release and publish it.",
+      "do": "Commit CHANGELOG.md, tag the release and publish it.",
       "by": "algorithm",
-      "run": "make release VERSION={{asked}}"
+      "run": "git commit -m \"chore(release): {{asked}}\" CHANGELOG.md && make release VERSION={{asked}}"
     }
   ]
 }
