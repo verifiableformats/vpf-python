@@ -51,6 +51,8 @@ class Proof(TypedDict):
     check: NotRequired[str]
     agent: NotRequired[str]
     model: NotRequired[str]
+    #: For an agent: the only kinds of tools it may use, of `read` and `internet`. `read` alone when absent.
+    tools: NotRequired[list[Tool]]
     ask: NotRequired[str]
     #: For a person: the person or the group asked, where any one answers for all.
     person: NotRequired[str | list[str]]
@@ -85,6 +87,8 @@ class Step(TypedDict):
     #: For a person: the person or the group that does it. The person who asked when absent.
     person: NotRequired[str | list[str]]
     plan: NotRequired[str]
+    #: For a plan: what it is asked, its `{{asked}}`. The step's `do` when absent.
+    asked: NotRequired[str]
 
 
 # Built by call, since `$schema` is no Python name.

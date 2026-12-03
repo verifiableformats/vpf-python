@@ -130,13 +130,20 @@ def _proof_words(proof: Proof) -> ProofWords:
             return ProofWords("A command must pass:", code=proof["run"])
         return ProofWords("These must be there:", code=", ".join(need["path"] for need in proof.get("needs", [])))
     if proof["by"] == "agent":
-        return ProofWords("Another agent must find this true:", quote=proof.get("check"))
+        reads_web = "internet" in proof.get("tools", [])
+        says = "Another agent, which may read the web, must find this true:" if reads_web else None
+        return ProofWords(says or "Another agent must find this true:", quote=proof.get("check"))
     # Any one of a group answers for all.
     who = _listed(_ids(proof["person"]), "or") if "person" in proof else "The person who asked"
     ask = proof.get("ask")
     if ask is not None and ask.strip():
         return ProofWords(f"{who} answers yes to:", quote=ask)
     return ProofWords(f"{who} approves.")
+
+
+def _asked_words(step: Step) -> str:
+    asked = step.get("asked")
+    return f", asked “{asked}”" if asked is not None and asked.strip() else ""
 
 
 def words(plan: Plan) -> list[StepWords]:
@@ -147,7 +154,7 @@ def words(plan: Plan) -> list[StepWords]:
             "agent": "An agent",
             "algorithm": f"An algorithm runs `{step.get('run', '')}`",
             "person": _person_words(step),
-            "plan": f"Another plan: `{step.get('plan', '')}`",
+            "plan": f"Another plan: `{step.get('plan', '')}`{_asked_words(step)}",
         }[step["by"]]
         proofs: list[ProofWords] = []
         for proof in proofs_of(step):

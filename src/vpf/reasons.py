@@ -20,7 +20,10 @@ REASONS: Final[dict[str, str]] = {
     "step.duplicate": "Two steps have the same id.",
     "step.do": "A step does not say what to do.",
     "step.run": "An algorithm has no command, or a step done by someone else has one.",
-    "step.plan": "A step done by a plan names none, or a step done by someone else names one.",
+    "step.plan": (
+        "A step done by a plan names none or asks it a blank text, or a step done by someone else names one or says"
+        " what it asks one."
+    ),
     "step.agent": "A step no agent does chooses an agent, a model or tools.",
     "step.on_fail": "A step that is not an algorithm has someone behind it.",
     "step.person": "A step that is not a person's names a person, or names a blank id, no id or an id twice.",
@@ -39,6 +42,7 @@ REASONS: Final[dict[str, str]] = {
     "proof.agent": "A proof by an agent does not say what to look for.",
     "proof.same_agent": "The agent that does a step is the one that judges it.",
     "proof.fields": "A proof has a field of another kind of proof.",
+    "proof.tools": "The agent that proves is given a kind of tool other than read and internet.",
     "proof.person": "A proof by a person names a blank id, no id or an id twice.",
     "proof.back_to": (
         "A proof sends work back to no step, to a step twice, to a step its step does not wait for,"

@@ -80,10 +80,14 @@ NEED: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 STEP_FIELDS = (
     "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each",
-    "run", "on_fail", "agent", "model", "tools", "person", "plan",
+    "run", "on_fail", "agent", "model", "tools", "person", "plan", "asked",
 )  # fmt: skip
-PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "ask", "person", "back_to")
-PROOF_KIND_FIELDS = {"algorithm": ("run", "needs"), "agent": ("check", "agent", "model"), "person": ("ask", "person")}
+PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "tools", "ask", "person", "back_to")
+PROOF_KIND_FIELDS = {
+    "algorithm": ("run", "needs"),
+    "agent": ("check", "agent", "model", "tools"),
+    "person": ("ask", "person"),
+}
 REFERENCE = re.compile(r"\{\{\s*([^{}\s]+)\s*\}\}")
 TIME = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]")
 ID = re.compile(r"[a-z0-9-]{1,24}")
@@ -234,7 +238,7 @@ class _Shape:
         self.need(step, "id", _is_text, where)
         self.need(step, "do", _is_text, where)
         self.need(step, "by", _one_of(BY), where)
-        for key in ("run", "agent", "model", "plan", "deadline", "not_before", "for_each"):
+        for key in ("run", "agent", "model", "plan", "asked", "deadline", "not_before", "for_each"):
             self.may(step, key, _is_text, where)
         for key in ("after", "choices"):
             self.may(step, key, _is_texts, where)
@@ -264,6 +268,7 @@ class _Shape:
             self.may(proof, key, _is_text, at)
         self.may(proof, "person", _is_ids, at)
         self.may(proof, "back_to", _is_texts, at)
+        self.may(proof, "tools", lambda v: isinstance(v, list) and all(_one_of(TOOLS)(t) for t in v), at)
         if "needs" not in proof:
             return
         needs = proof["needs"]
@@ -332,7 +337,13 @@ def _texts(step: Step) -> tuple[list[str], list[str]]:
         proofs.extend([proof.get("run"), proof.get("check"), proof.get("ask"), proof.get("agent")])
         proofs.extend(_ids_of(proof.get("person")))
         proofs.extend(need["path"] for need in proof.get("needs", []))
-    work: list[str | None] = [step["do"], step.get("run"), step.get("agent"), *_ids_of(step.get("person"))]
+    work: list[str | None] = [
+        step["do"],
+        step.get("asked"),
+        step.get("run"),
+        step.get("agent"),
+        *_ids_of(step.get("person")),
+    ]
     return [text for text in work if isinstance(text, str)], [text for text in proofs if isinstance(text, str)]
 
 
@@ -362,6 +373,8 @@ def _proof_problems(step: Step, proof: Proof, add: Callable[[str, str | None], N
             add("proof.agent", None)
         if "agent" in proof and "agent" in step and proof["agent"] == step["agent"]:
             add("proof.same_agent", None)
+        if any(tool not in ("read", "internet") for tool in proof.get("tools", [])):
+            add("proof.tools", None)
 
 
 def _order_problems(plan: Plan, n: int, waited: set[int], add: Callable[[str, str | None], None]) -> None:
@@ -413,7 +426,8 @@ def _step_problems(step: Step, seen: set[str], add: Callable[[str, str | None], 
         add("step.do", None)
     if _blank(step.get("run")) if step["by"] == "algorithm" else "run" in step:
         add("step.run", None)
-    if _blank(step.get("plan")) if step["by"] == "plan" else "plan" in step:
+    asks_blank = "asked" in step and _blank(step.get("asked"))
+    if _blank(step.get("plan")) or asks_blank if step["by"] == "plan" else "plan" in step or "asked" in step:
         add("step.plan", None)
     if step["by"] != "agent" and any(key in step for key in ("agent", "model", "tools")):
         add("step.agent", None)
