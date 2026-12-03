@@ -1140,6 +1140,95 @@
       "reasons": [
         "proof.same_agent"
       ]
+    },
+    {
+      "plan": "valid-back-to.vpf.json",
+      "note": "A refused report goes back to the part the editor chooses.",
+      "valid": true
+    },
+    {
+      "plan": "valid-back-to-through.vpf.json",
+      "note": "A test sends the work back to a step its step waits for through another.",
+      "valid": true
+    },
+    {
+      "plan": "valid-back-to-agent.vpf.json",
+      "note": "An agent that judges may send the work back to an earlier step.",
+      "valid": true
+    },
+    {
+      "plan": "proof-back-to-not-waited.vpf.json",
+      "note": "Work sent back to an earlier step its step does not wait for.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "proof-back-to-later.vpf.json",
+      "note": "Work sent back to a later step.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "proof-back-to-self.vpf.json",
+      "note": "Work sent back to its own step.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "proof-back-to-unknown.vpf.json",
+      "note": "Work sent back to a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "proof-back-to-empty.vpf.json",
+      "note": "Work sent back to no step.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "proof-back-to-twice.vpf.json",
+      "note": "Work sent back to the same step twice.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "proof-back-to-for-each.vpf.json",
+      "note": "Work sent back from a step done for each item.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "file-back-to-wrong-type.vpf.json",
+      "note": "Work sent back to a text, not a list.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "file-back-to-on-step.vpf.json",
+      "note": "back_to on a step, not on a proof.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
     }
   ]
 }

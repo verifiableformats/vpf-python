@@ -103,3 +103,27 @@ def test_deadlines_read_in_words() -> None:
     assert deadline_words("P2W") == "within 2 weeks"
     assert deadline_words("PT1H30M") == "within 1 hour and 30 minutes"
     assert deadline_words("2027-01-15T18:00:00Z") == "by 2027-01-15 18:00 (UTC)"
+
+
+def test_a_proof_that_sends_work_back_says_where() -> None:
+    report = check("""{
+      "$schema": "vpf/1.1",
+      "wish": "A report",
+      "steps": [
+        { "id": "a", "do": "Write a.md.", "by": "person", "after": [] },
+        { "id": "b", "do": "Write b.md.", "by": "person", "after": [] },
+        { "id": "c", "do": "Write c.md.", "by": "person", "after": [] },
+        { "id": "report", "do": "Join the parts in report.md.", "by": "algorithm", "run": "cat a.md b.md > report.md",
+          "after": ["a", "b"], "proof": { "by": "person", "person": "editor", "ask": "Right?", "back_to": ["a", "b"] } }
+      ]
+    }""")
+    assert report.problems == []
+    assert report.plan is not None
+    assert words_text(report.plan).endswith(
+        "Step 4 · report\n"
+        "  What to do:     Join the parts in report.md.\n"
+        "  When:           After a and b.\n"
+        "  Who does it:    An algorithm runs `cat a.md b.md > report.md`\n"
+        "  What proves it: editor answers yes to: “Right?”\n"
+        "                  If it refuses, the work may go back to a or b.\n"
+    )
