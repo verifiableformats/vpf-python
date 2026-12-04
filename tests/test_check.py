@@ -90,3 +90,28 @@ BAD_DEADLINES = [
 def test_deadlines_are_dates_with_offsets_or_durations_above_zero() -> None:
     assert [text for text in GOOD_DEADLINES if not is_deadline(text)] == []
     assert [text for text in BAD_DEADLINES if is_deadline(text)] == []
+
+
+def test_a_start_keeps_the_dates_from_and_until_which_runs_start() -> None:
+    report = check(
+        json.dumps(
+            {
+                "$schema": "vpf/1.1",
+                "wish": "The monthly sales report",
+                "start": {
+                    "on": "schedule",
+                    "dates": [1],
+                    "time": "08:00",
+                    "from": "2027-01-15T00:00-03:00",
+                    "until": "2027-06-30T23:59-03:00",
+                },
+                "steps": [{"id": "numbers", "do": "Export the sales.", "by": "algorithm", "run": "export-sales"}],
+            }
+        )
+    )
+    assert report.may_run
+    assert report.plan is not None
+    start = report.plan.get("start")
+    assert start is not None
+    assert start.get("from") == "2027-01-15T00:00-03:00"
+    assert start.get("until") == "2027-06-30T23:59-03:00"

@@ -1381,6 +1381,78 @@
         "file.invalid"
       ],
       "schema": true
+    },
+    {
+      "plan": "valid-start-from-until.vpf.json",
+      "note": "A schedule that starts runs only from one date until another.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-every-from.vpf.json",
+      "note": "Runs every 15 minutes from a date on, with no end.",
+      "valid": true
+    },
+    {
+      "plan": "valid-start-asked-until.vpf.json",
+      "note": "A plan that may be asked for until a date.",
+      "valid": true
+    },
+    {
+      "plan": "start-from-date-only.vpf.json",
+      "note": "From written as a date without a time and offset.",
+      "valid": false,
+      "reasons": [
+        "start.from"
+      ]
+    },
+    {
+      "plan": "start-from-duration.vpf.json",
+      "note": "From written as a duration.",
+      "valid": false,
+      "reasons": [
+        "start.from"
+      ]
+    },
+    {
+      "plan": "start-from-no-such-day.vpf.json",
+      "note": "From on a day that does not exist.",
+      "valid": false,
+      "reasons": [
+        "start.from"
+      ]
+    },
+    {
+      "plan": "start-until-shape.vpf.json",
+      "note": "Until written in words.",
+      "valid": false,
+      "reasons": [
+        "start.until"
+      ]
+    },
+    {
+      "plan": "start-until-before-from.vpf.json",
+      "note": "Until comes before from.",
+      "valid": false,
+      "reasons": [
+        "start.until"
+      ]
+    },
+    {
+      "plan": "start-until-same-as-from.vpf.json",
+      "note": "Until is the same moment as from, in another offset.",
+      "valid": false,
+      "reasons": [
+        "start.until"
+      ]
+    },
+    {
+      "plan": "file-start-from-wrong-type.vpf.json",
+      "note": "From written as a number.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
     }
   ]
 }
