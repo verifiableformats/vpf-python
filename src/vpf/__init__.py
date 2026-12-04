@@ -5,7 +5,7 @@ from .reasons import REASONS
 from .types import SCHEMA, By, Day, Json, Limits, Need, Plan, Proof, Prover, Start, Step, Tool, proofs_of
 from .words import ProofWords, StepWords, deadline_words, words, words_text
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "REASONS",
