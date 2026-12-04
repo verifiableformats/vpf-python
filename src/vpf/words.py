@@ -116,6 +116,8 @@ def _when_words(step: Step, waits: list[str]) -> list[str]:
     deadline = step.get("deadline", "")
     if deadline.strip():
         said.append(f"It must be done {deadline_words(deadline)}.")
+    if step.get("irreversible") is True:
+        said.append("It cannot be undone: the person who asked approves before it starts.")
     return said
 
 
@@ -169,6 +171,8 @@ def words(plan: Plan) -> list[StepWords]:
         proofs: list[ProofWords] = []
         for proof in proofs_of(step):
             proofs.append(_proof_words(proof))
+            for id_, answer in proof.get("when", {}).items():
+                proofs.append(ProofWords(f"Only when {id_} answers “{answer}”."))
             back = proof.get("back_to")
             if back:
                 proofs.append(ProofWords(f"If it refuses, the work may go back to {_listed(back, 'or')}."))

@@ -80,9 +80,9 @@ NEED: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 STEP_FIELDS = (
     "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each", "one_by_one",
-    "run", "on_fail", "agent", "model", "tools", "person", "plan", "asked",
+    "run", "on_fail", "agent", "model", "tools", "person", "plan", "asked", "irreversible",
 )  # fmt: skip
-PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "tools", "ask", "person", "back_to")
+PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "tools", "ask", "person", "back_to", "when")
 PROOF_KIND_FIELDS = {
     "algorithm": ("run", "needs"),
     "agent": ("check", "agent", "model", "tools"),
@@ -261,7 +261,8 @@ class _Shape:
         for key in ("run", "agent", "model", "plan", "deadline", "not_before", "for_each"):
             self.may(step, key, _is_text, where)
         self.may(step, "asked", lambda v: isinstance(v, (str, dict)), where)
-        self.may(step, "one_by_one", lambda v: isinstance(v, bool), where)
+        for key in ("one_by_one", "irreversible"):
+            self.may(step, key, lambda v: isinstance(v, bool), where)
         for key in ("after", "choices"):
             self.may(step, key, _is_texts, where)
         self.may(step, "when", _is_answers, where)
@@ -290,6 +291,7 @@ class _Shape:
             self.may(proof, key, _is_text, at)
         self.may(proof, "person", _is_ids, at)
         self.may(proof, "back_to", _is_texts, at)
+        self.may(proof, "when", _is_answers, at)
         self.may(proof, "tools", lambda v: isinstance(v, list) and all(_one_of(TOOLS)(t) for t in v), at)
         if "needs" not in proof:
             return
@@ -371,7 +373,7 @@ def _texts(step: Step) -> tuple[list[str], list[str]]:
 
 def _proof_problems(step: Step, proof: Proof, add: Callable[[str, str | None], None]) -> None:
     fields = PROOF_KIND_FIELDS[proof["by"]]
-    if any(key not in ("by", "back_to") and key in proof and key not in fields for key in PROOF_FIELDS):
+    if any(key not in ("by", "back_to", "when") and key in proof and key not in fields for key in PROOF_FIELDS):
         add("proof.fields", None)
     if proof["by"] == "person" and "person" in proof and not _good_ids(proof["person"]):
         add("proof.person", None)
@@ -418,24 +420,33 @@ def _order_problems(plan: Plan, n: int, waited: set[int], add: Callable[[str, st
     twice = choices is not None and len(set(choices)) != len(choices)
     if choices is not None and (len(choices) < 2 or any(_blank(c) for c in choices) or twice):
         add("step.choices", None)
-    when = step.get("when")
-    if when is not None:
+
+    def for_one_answer(when: dict[str, str], own: bool) -> bool:
         entries = list(when.items())
         name, answer = entries[0] if entries else ("", "")
         at = ids.index(name) if name in ids else -1
         offered = steps[at].get("choices", []) if at >= 0 else []
-        if len(entries) != 1 or at not in waited or answer not in offered:
-            add("step.when", None)
+        return len(entries) == 1 and (at in waited or (own and at == n)) and answer in offered
+
+    when = step.get("when")
+    if when is not None and not for_one_answer(when, own=False):
+        add("step.when", None)
     for_each = step.get("for_each")
     if for_each is not None and (for_each not in ids or ids.index(for_each) not in waited):
         add("step.for_each", None)
     if "one_by_one" in step and for_each is None:
         add("step.one_by_one", None)
     for proof in proofs_of(step):
+        proof_when = proof.get("when")
+        if proof_when is not None and not for_one_answer(proof_when, own=True):
+            add("proof.when", None)
         back = proof.get("back_to")
         if back is None:
             continue
-        waits = all(name in ids and ids.index(name) in waited for name in back)
+        waits = all(
+            name in ids and ids.index(name) in waited and steps[ids.index(name)].get("irreversible") is not True
+            for name in back
+        )
         if not back or len(set(back)) != len(back) or not waits or for_each is not None:
             add("proof.back_to", None)
 
@@ -460,7 +471,7 @@ def _step_problems(step: Step, seen: set[str], add: Callable[[str, str | None], 
     if "person" in step and (step["by"] != "person" or not _good_ids(step["person"])):
         add("step.person", None)
     proofs = proofs_of(step)
-    if step["by"] == "agent" and not proofs:
+    if step["by"] == "agent" and all("when" in proof for proof in proofs):
         add("proof.missing", None)
     if len(proofs) > 8:
         add("proof.count", None)

@@ -67,6 +67,8 @@ class Proof(TypedDict):
     person: NotRequired[str | list[str]]
     #: Earlier steps a refusal may send the work back to.
     back_to: NotRequired[list[str]]
+    #: The one answer of its own step, or of a step its step waits for, it is asked for, as `{"step": "answer"}`.
+    when: NotRequired[dict[str, str]]
 
 
 class Step(TypedDict):
@@ -101,6 +103,8 @@ class Step(TypedDict):
     #: For a plan: what it is asked, its `{{asked}}`: a text, or named values read as `{{asked.name}}`.
     #: The step's `do` when absent.
     asked: NotRequired[str | dict[str, Json]]
+    #: `True` when its work cannot be undone: the person who asked approves before it starts.
+    irreversible: NotRequired[bool]
 
 
 # Built by call, since `$schema` is no Python name.

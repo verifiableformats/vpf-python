@@ -39,7 +39,7 @@ REASONS: Final[dict[str, str]] = {
     "step.when": "A step is not for one answer of a step it waits for and that has that choice.",
     "step.for_each": "A step is done for each item of a step it does not wait for.",
     "step.one_by_one": "A step does its items one by one but is not done for each item.",
-    "proof.missing": "A step an agent does has no proof.",
+    "proof.missing": "A step an agent does has no proof, or only proofs for one answer of a choice.",
     "proof.count": "A step has more than 8 proofs.",
     "proof.algorithm": "A proof by an algorithm has neither a command nor needs, or has both.",
     "proof.agent": "A proof by an agent does not say what to look for.",
@@ -48,9 +48,10 @@ REASONS: Final[dict[str, str]] = {
     "proof.tools": "The agent that proves is given a kind of tool other than read and internet.",
     "proof.person": "A proof by a person names a blank id, no id or an id twice.",
     "proof.back_to": (
-        "A proof sends work back to no step, to a step twice, to a step its step does not wait for,"
-        " or from a step done for each item."
+        "A proof sends work back to no step, to a step twice, to a step its step does not wait for"
+        " or that cannot be undone, or from a step done for each item."
     ),
+    "proof.when": "A proof is not for one answer of its own step or one it waits for, that has that choice.",
     "need.path": "A need has no path, or its path is outside the folder.",
     "need.at_least": "A need of files asks for at least 0.",
     "need.files": "A need of names does not say which files.",
