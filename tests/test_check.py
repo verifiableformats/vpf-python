@@ -125,7 +125,12 @@ def test_a_plan_s_step_asks_with_named_values_and_does_its_items_one_by_one() ->
                 "$schema": "vpf/1.1",
                 "wish": "Every round built",
                 "steps": [
-                    {"id": "pieces", "do": "List the pieces, one per line.", "by": "algorithm", "run": "cat pieces.txt"},
+                    {
+                        "id": "pieces",
+                        "do": "List the pieces, one per line.",
+                        "by": "algorithm",
+                        "run": "cat pieces.txt",
+                    },
                     {
                         "id": "rounds",
                         "do": "Build the round {{item}}.",

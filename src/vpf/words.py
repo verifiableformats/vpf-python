@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 
@@ -107,7 +108,8 @@ def _when_words(step: Step, waits: list[str]) -> list[str]:
         said.append(f"Only when {id_} answers “{answer}”.")
     for_each = step.get("for_each", "")
     if for_each.strip():
-        said.append(f"Once for each item of {for_each}, all at the same time.")
+        together = "one after the other" if step.get("one_by_one") is True else "all at the same time"
+        said.append(f"Once for each item of {for_each}, {together}.")
     not_before = step.get("not_before", "")
     if not_before.strip():
         said.append(_not_before_words(not_before, waits))
@@ -141,8 +143,16 @@ def _proof_words(proof: Proof) -> ProofWords:
     return ProofWords(f"{who} approves.")
 
 
+def _json_words(value: object) -> str:
+    """A value as words: a text as it is, anything else as compact JSON."""
+    return value if isinstance(value, str) else json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+
+
 def _asked_words(step: Step) -> str:
     asked = step.get("asked")
+    if isinstance(asked, dict):
+        said = (f"{name}: {_json_words(value)}" for name, value in sorted(asked.items()))
+        return f", asked “{', '.join(said)}”"
     return f", asked “{asked}”" if asked is not None and asked.strip() else ""
 
 

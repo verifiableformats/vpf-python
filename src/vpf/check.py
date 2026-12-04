@@ -79,7 +79,7 @@ NEED: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "repository": (("path",), ("branch",)),
 }
 STEP_FIELDS = (
-    "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each",
+    "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each", "one_by_one",
     "run", "on_fail", "agent", "model", "tools", "person", "plan", "asked",
 )  # fmt: skip
 PROOF_FIELDS = ("by", "run", "needs", "check", "agent", "model", "tools", "ask", "person", "back_to")
@@ -147,6 +147,24 @@ def is_deadline(text: str) -> bool:
     return (
         1 <= day <= days and hour <= 23 and minute <= 59 and second <= 59 and offset_hour <= 23 and offset_minute <= 59
     )
+
+
+def _texts_in(value: object) -> list[str]:
+    """Every text inside a JSON value: itself, or the texts of its items and fields, however deep."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [text for item in value for text in _texts_in(item)]
+    if isinstance(value, dict):
+        return [text for item in value.values() for text in _texts_in(item)]
+    return []
+
+
+def _asks_nothing(asked: object) -> bool:
+    """Whether what a plan's step asks says nothing: a blank text, an object with no field, or a blank name."""
+    if isinstance(asked, dict):
+        return not asked or any(_blank(name) for name in asked)
+    return _blank(asked)
 
 
 def _instant(text: str) -> int | None:
@@ -240,8 +258,10 @@ class _Shape:
         self.need(step, "id", _is_text, where)
         self.need(step, "do", _is_text, where)
         self.need(step, "by", _one_of(BY), where)
-        for key in ("run", "agent", "model", "plan", "asked", "deadline", "not_before", "for_each"):
+        for key in ("run", "agent", "model", "plan", "deadline", "not_before", "for_each"):
             self.may(step, key, _is_text, where)
+        self.may(step, "asked", lambda v: isinstance(v, (str, dict)), where)
+        self.may(step, "one_by_one", lambda v: isinstance(v, bool), where)
         for key in ("after", "choices"):
             self.may(step, key, _is_texts, where)
         self.may(step, "when", _is_answers, where)
@@ -341,7 +361,7 @@ def _texts(step: Step) -> tuple[list[str], list[str]]:
         proofs.extend(need["path"] for need in proof.get("needs", []))
     work: list[str | None] = [
         step["do"],
-        step.get("asked"),
+        *_texts_in(step.get("asked")),
         step.get("run"),
         step.get("agent"),
         *_ids_of(step.get("person")),
@@ -409,6 +429,8 @@ def _order_problems(plan: Plan, n: int, waited: set[int], add: Callable[[str, st
     for_each = step.get("for_each")
     if for_each is not None and (for_each not in ids or ids.index(for_each) not in waited):
         add("step.for_each", None)
+    if "one_by_one" in step and for_each is None:
+        add("step.one_by_one", None)
     for proof in proofs_of(step):
         back = proof.get("back_to")
         if back is None:
@@ -428,7 +450,7 @@ def _step_problems(step: Step, seen: set[str], add: Callable[[str, str | None], 
         add("step.do", None)
     if _blank(step.get("run")) if step["by"] == "algorithm" else "run" in step:
         add("step.run", None)
-    asks_blank = "asked" in step and _blank(step.get("asked"))
+    asks_blank = "asked" in step and _asks_nothing(step["asked"])
     if _blank(step.get("plan")) or asks_blank if step["by"] == "plan" else "plan" in step or "asked" in step:
         add("step.plan", None)
     if step["by"] != "agent" and any(key in step for key in ("agent", "model", "tools")):

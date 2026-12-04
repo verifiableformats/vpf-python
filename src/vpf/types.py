@@ -8,6 +8,8 @@ By = Literal["agent", "algorithm", "person", "plan"]
 Prover = Literal["algorithm", "agent", "person"]
 Tool = Literal["read", "write", "commands", "internet", "screen"]
 Day = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+#: A JSON value.
+Json = str | int | float | bool | None | list["Json"] | dict[str, "Json"]
 
 
 # When a run starts: `asked`, `schedule` (days, dates, time), `every` (minutes), `files` (paths) or `request`.
@@ -86,6 +88,8 @@ class Step(TypedDict):
     when: NotRequired[dict[str, str]]
     #: The earlier step for each item of whose answer it is done.
     for_each: NotRequired[str]
+    #: With `for_each`, `True` does the items one after the other.
+    one_by_one: NotRequired[bool]
     run: NotRequired[str]
     on_fail: NotRequired[Literal["agent"]]
     agent: NotRequired[str]
@@ -94,8 +98,9 @@ class Step(TypedDict):
     #: For a person: the person or the group that does it. The person who asked when absent.
     person: NotRequired[str | list[str]]
     plan: NotRequired[str]
-    #: For a plan: what it is asked, its `{{asked}}`. The step's `do` when absent.
-    asked: NotRequired[str]
+    #: For a plan: what it is asked, its `{{asked}}`: a text, or named values read as `{{asked.name}}`.
+    #: The step's `do` when absent.
+    asked: NotRequired[str | dict[str, Json]]
 
 
 # Built by call, since `$schema` is no Python name.

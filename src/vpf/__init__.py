@@ -2,7 +2,7 @@
 
 from .check import Problem, Report, check, is_deadline, waited_for
 from .reasons import REASONS
-from .types import SCHEMA, By, Day, Limits, Need, Plan, Proof, Prover, Start, Step, Tool, proofs_of
+from .types import SCHEMA, By, Day, Json, Limits, Need, Plan, Proof, Prover, Start, Step, Tool, proofs_of
 from .words import ProofWords, StepWords, deadline_words, words, words_text
 
 __version__ = "0.3.0"
@@ -12,6 +12,7 @@ __all__ = [
     "SCHEMA",
     "By",
     "Day",
+    "Json",
     "Limits",
     "Need",
     "Plan",
