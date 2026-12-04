@@ -61,3 +61,12 @@ def test_version_says_the_version_of_the_package() -> None:
     run = vpf("--version")
     assert run.returncode == 0
     assert run.stdout == f"vpf {project['project']['version']}\n"
+
+
+def test_check_says_its_version_when_it_does_not_know_a_field() -> None:
+    run = vpf("check", "conformance/plans/file-unknown-step-field.vpf.json")
+    assert run.returncode == 1
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    hint = f"  This is vpf {version}, and VPF 1.1 is still a draft: a newer vpf may know a field this one does not.\n"
+    assert run.stdout.endswith(hint), run.stdout
+    assert hint not in vpf("check", "conformance/plans/several-problems.vpf.json").stdout
