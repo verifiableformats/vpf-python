@@ -1522,6 +1522,95 @@
       "reasons": [
         "reference.unknown"
       ]
+    },
+    {
+      "plan": "valid-proof-when.vpf.json",
+      "note": "A proof asked only on one path of a choice.",
+      "valid": true
+    },
+    {
+      "plan": "proof-when-not-a-choice.vpf.json",
+      "note": "A proof for an answer that is not one of the choices.",
+      "valid": false,
+      "reasons": [
+        "proof.when"
+      ]
+    },
+    {
+      "plan": "proof-when-two.vpf.json",
+      "note": "A proof for the answers of two steps.",
+      "valid": false,
+      "reasons": [
+        "proof.when"
+      ]
+    },
+    {
+      "plan": "proof-when-none.vpf.json",
+      "note": "A proof for no answer.",
+      "valid": false,
+      "reasons": [
+        "proof.when"
+      ]
+    },
+    {
+      "plan": "proof-when-not-waited.vpf.json",
+      "note": "A proof for an answer its step does not wait for.",
+      "valid": false,
+      "reasons": [
+        "proof.when"
+      ]
+    },
+    {
+      "plan": "proof-when-no-choices.vpf.json",
+      "note": "A proof for an answer of a step with no options.",
+      "valid": false,
+      "reasons": [
+        "proof.when"
+      ]
+    },
+    {
+      "plan": "valid-proof-when-own-step.vpf.json",
+      "note": "A proof asked only for one answer of its own step.",
+      "valid": true
+    },
+    {
+      "plan": "file-proof-when-wrong-type.vpf.json",
+      "note": "A proof's answer given as a text.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "valid-step-irreversible.vpf.json",
+      "note": "A step that cannot be undone.",
+      "valid": true
+    },
+    {
+      "plan": "file-step-irreversible-wrong-type.vpf.json",
+      "note": "Irreversible written as a text.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "proof-back-to-irreversible.vpf.json",
+      "note": "A refusal that sends the work back to a step that cannot be undone.",
+      "valid": false,
+      "reasons": [
+        "proof.back_to"
+      ]
+    },
+    {
+      "plan": "proof-missing-only-when.vpf.json",
+      "note": "An agent's step proven only on one path of a choice.",
+      "valid": false,
+      "reasons": [
+        "proof.missing"
+      ]
     }
   ]
 }

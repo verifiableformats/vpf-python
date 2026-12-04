@@ -172,3 +172,26 @@ def test_a_plans_step_says_what_it_asks_and_a_judge_says_it_reads_the_web() -> N
         "  What proves it: Another agent, which may read the web, must find this true: “Its sources say it.”\n",
     ):
         assert line in shown, shown
+
+
+def test_a_proof_for_one_path_and_work_that_cannot_be_undone_are_said() -> None:
+    report = check("""{
+      "$schema": "vpf/1.1",
+      "wish": "A release",
+      "steps": [
+        { "id": "design", "do": "Answer mac or cloud.", "by": "person", "choices": ["mac", "cloud"] },
+        { "id": "build", "do": "Build it.", "by": "agent",
+          "proof": [ { "by": "algorithm", "run": "make test" },
+                     { "by": "person", "ask": "Works on the Mac?", "when": { "design": "mac" } } ] },
+        { "id": "push", "do": "Push the tag.", "by": "algorithm", "run": "git push", "irreversible": true }
+      ]
+    }""")
+    assert report.problems == []
+    assert report.plan is not None
+    shown = words_text(report.plan)
+    for line in [
+        "                  The person who asked answers yes to: “Works on the Mac?”\n"
+        "                  Only when design answers “mac”.\n",
+        "  When:           It cannot be undone: the person who asked approves before it starts.\n",
+    ]:
+        assert line in shown, f"{line}\n{shown}"
