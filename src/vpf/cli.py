@@ -25,6 +25,13 @@ def _print_problems(file: str, report: Report) -> None:
     print(f"{file}: {count} {'problem' if count == 1 else 'problems'}")
     for problem in report.problems:
         print(f"  {problem}")
+    if any("is not a field of VPF 1.1" in (problem.detail or "") for problem in report.problems):
+        print(f"  {_draft_words()}")
+
+
+def _draft_words() -> str:
+    """What a checker says when it does not know a field: which one it is, while the version is a draft."""
+    return f"This is vpf {__version__}, and VPF 1.1 is still a draft: a newer vpf may know a field this one does not."
 
 
 def _check(files: list[str], as_json: bool) -> int:
