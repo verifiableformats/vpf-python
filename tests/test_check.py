@@ -2,7 +2,7 @@
 
 import json
 
-from vpf import check, is_deadline
+from vpf import check, is_deadline, words_text
 
 
 def test_a_file_that_is_not_json_is_not_a_plan() -> None:
@@ -115,3 +115,35 @@ def test_a_start_keeps_the_dates_from_and_until_which_runs_start() -> None:
     assert start is not None
     assert start.get("from") == "2027-01-15T00:00-03:00"
     assert start.get("until") == "2027-06-30T23:59-03:00"
+
+
+def test_a_plan_s_step_asks_with_named_values_and_does_its_items_one_by_one() -> None:
+    asked = {"piece": "{{item}}", "branch": "v3", "attempts": 2, "files": ["notes/{{item}}.md"]}
+    report = check(
+        json.dumps(
+            {
+                "$schema": "vpf/1.1",
+                "wish": "Every round built",
+                "steps": [
+                    {"id": "pieces", "do": "List the pieces, one per line.", "by": "algorithm", "run": "cat pieces.txt"},
+                    {
+                        "id": "rounds",
+                        "do": "Build the round {{item}}.",
+                        "by": "plan",
+                        "plan": "round",
+                        "for_each": "pieces",
+                        "one_by_one": True,
+                        "asked": asked,
+                    },
+                ],
+            }
+        )
+    )
+    assert report.problems == []
+    assert report.plan is not None
+    step = report.plan["steps"][1]
+    assert step.get("one_by_one") is True
+    assert step.get("asked") == asked
+    said = words_text(report.plan)
+    assert 'asked “attempts: 2, branch: v3, files: ["notes/{{item}}.md"], piece: {{item}}”' in said
+    assert "one after the other" in said

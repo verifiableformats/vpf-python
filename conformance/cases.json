@@ -1453,6 +1453,75 @@
         "file.invalid"
       ],
       "schema": true
+    },
+    {
+      "plan": "valid-one-by-one.vpf.json",
+      "note": "Another plan run for each item, one item after the other.",
+      "valid": true
+    },
+    {
+      "plan": "step-one-by-one-without-for-each.vpf.json",
+      "note": "One by one on a step that is not done for each item.",
+      "valid": false,
+      "reasons": [
+        "step.one_by_one"
+      ]
+    },
+    {
+      "plan": "file-step-one-by-one-wrong-type.vpf.json",
+      "note": "One by one written as a text.",
+      "valid": false,
+      "reasons": [
+        "file.invalid"
+      ],
+      "schema": true
+    },
+    {
+      "plan": "valid-plan-asked-object.vpf.json",
+      "note": "A plan's step asks the plan it names two fields.",
+      "valid": true
+    },
+    {
+      "plan": "step-plan-asked-object-empty.vpf.json",
+      "note": "A plan's step asks the plan an object with no field.",
+      "valid": false,
+      "reasons": [
+        "step.plan"
+      ]
+    },
+    {
+      "plan": "step-plan-asked-object-blank-name.vpf.json",
+      "note": "A plan's step asks the plan a field with a blank name.",
+      "valid": false,
+      "reasons": [
+        "step.plan"
+      ]
+    },
+    {
+      "plan": "reference-asked-object-unknown.vpf.json",
+      "note": "A field of what a plan's step asks names a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
+      ]
+    },
+    {
+      "plan": "valid-reference-asked-field.vpf.json",
+      "note": "A plan run by another names fields of what it was asked.",
+      "valid": true
+    },
+    {
+      "plan": "valid-plan-asked-object-values.vpf.json",
+      "note": "A plan's step asks the plan numbers, a yes, lists, an object and nothing beside texts.",
+      "valid": true
+    },
+    {
+      "plan": "reference-asked-object-deep-unknown.vpf.json",
+      "note": "A text deep inside what a plan's step asks names a step that is not there.",
+      "valid": false,
+      "reasons": [
+        "reference.unknown"
+      ]
     }
   ]
 }
