@@ -12,6 +12,8 @@ REASONS: Final[dict[str, str]] = {
     "start.time": "A schedule's time is not HH:MM from 00:00 to 23:59.",
     "start.minutes": "A run every so many minutes is set to 0.",
     "start.paths": "A start on files names no path.",
+    "start.from": "When runs may start from is not a date and time with its offset.",
+    "start.until": "When runs may start until is not a date and time with its offset, or is not after from.",
     "limits.repeats": "Repeats are not 1 to 100.",
     "limits.deadline": "The deadline of a run is neither a date and time with its offset nor a duration above zero.",
     "limits.cost": "The cost of a run is not more than 0.",

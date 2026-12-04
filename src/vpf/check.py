@@ -209,7 +209,9 @@ class _Shape:
             self.wrong.append("start.on is not a kind of start")
             return
         fields = START[start["on"]]
-        self.only(start, ("on", *fields), "start.")
+        self.only(start, ("on", "from", "until", *fields), "start.")
+        self.may(start, "from", _is_text, "start.")
+        self.may(start, "until", _is_text, "start.")
         tests: dict[str, Test] = {
             "days": lambda v: isinstance(v, list) and all(_one_of(DAYS)(d) for d in v),
             "dates": lambda v: isinstance(v, list) and all(type(d) is int for d in v),
@@ -463,6 +465,13 @@ def _plan_problems(plan: Plan, add: Callable[[str | None, str, str | None], None
         add(None, "start.minutes", None)
     if start["on"] == "files" and all(_blank(path) for path in start.get("paths", [])):
         add(None, "start.paths", None)
+    begins = _instant(start["from"]) if "from" in start else None
+    if "from" in start and begins is None:
+        add(None, "start.from", None)
+    if "until" in start:
+        ends = _instant(start["until"])
+        if ends is None or (begins is not None and ends <= begins):
+            add(None, "start.until", None)
     limits = plan.get("limits", {})
     if "repeats" in limits and not 1 <= limits["repeats"] <= 100:
         add(None, "limits.repeats", None)
