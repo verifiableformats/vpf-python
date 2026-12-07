@@ -19,7 +19,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://verifiableplanformat.org"
-Repository = "https://github.com/verifiableplanformat/python-sdk"
+Repository = "https://github.com/verifiableformats/vpf-python"
 
 [project.scripts]
 vpf = "vpf.cli:main"
